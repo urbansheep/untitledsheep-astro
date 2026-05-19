@@ -1,21 +1,40 @@
 # Changelog
 
-All notable changes to the Untitled Sheep project will be documented in this file.
+All notable changes to the Untitled Sheep project will be documented in this file. New on top.
 
-## [2026-01-29]
+## 2026-05-19
+
+### Changed
+- Rewrote AGENTS.md: fixed Table of Contents numbering, corrected Astro version (v3→v5), added missing directories (`src/data/`, `src/remark/`, `scripts/`), removed duplicate "Important Notes" section, removed redundant "Quick Reference Links" section, removed fluff and wordiness throughout (`AGENTS.md`) [AI]
+
+## 2026-04-07
+
+### Changed
+- Reduced link hover transition duration from 400ms to 100ms for snappier interactions (`src/styles/global.css`) [AI]
+
+## 2026-04-05
+
+- Added micro-animations.
+
+## 2026-01-29
 
 ### Added
 - Tweet cleanup planning and reports (`docs/PLAN-tweet-cleanup.md`, `docs/TASK-LIST-tweet-cleanup.md`, `docs/REPORT-tweet-format-analysis.md`, `docs/REPORT-tweet-transformation.md`) [AI]
 - Tweet format analysis + transformation scripts (`scripts/analyze-tweet-formats.mjs`, `scripts/transform-tweets.mjs`) [AI]
 - Tweet format comparison page (`src/pages/tweet-format-playground.astro`) [AI]
+- Tweet tagging/reporting scripts and report (`scripts/add-tweet-tags.mjs`, `scripts/report-posts-without-tags.mjs`, `docs/REPORT-posts-without-tags.md`) [AI]
+
+### Changed
+- Applied tweet cleanup transformations across tweet-like posts and refreshed the transformation report (`src/content/blog/*.md`, `docs/REPORT-tweet-transformation.md`, `docs/TASK-LIST-tweet-cleanup.md`) [AI]
+- Updated tagless posts report to correctly parse tag blocks (`scripts/report-posts-without-tags.mjs`, `docs/REPORT-posts-without-tags.md`) [AI]
 
 
-## [2025-09-26]
+## 2025-09-26
 
 ### Changed
 - Disabled HTML minification by updating `astro-compress` settings (`astro.config.mjs`) [AI]
 
-## [2025-09-16]
+## 2025-09-16
 
 ### Added
 - `getFeaturedPosts.ts` utility to fetch featured posts for the front page (`src/utils/getFeaturedPosts.ts`) [AI]
@@ -29,12 +48,12 @@ All notable changes to the Untitled Sheep project will be documented in this fil
 ### Fixed
 - Corrected `.gitignore` to properly ignore AI-specific files and logs (`.gitignore`) [AI]
 
-## [2025-09-16]
+## 2025-09-16
 
 ### Changed
 - Moved PROJECT-OVERVIEW.md from .clinerules/ to docs/ folder to consolidate documentation (docs/PROJECT-OVERVIEW.md, .clinerules/CLINE-RULES.md) [AI]
 
-## [2025-09-16]
+## 2025-09-16
 
 ### Added
 - Major enhancements to the Hot-or-Not tool with comprehensive UI improvements:
@@ -53,7 +72,7 @@ All notable changes to the Untitled Sheep project will be documented in this fil
 - Improved post content display with type-specific formatting and fallback handling
 - Enhanced API endpoints to include statistics and support delete classification
 
-## [2025-07-26]
+## 2025-07-26
 
 ### Changed
 - Improved the Hot-or-Not tool based on feedback:
@@ -62,12 +81,12 @@ All notable changes to the Untitled Sheep project will be documented in this fil
     - Added a "Skip" button to advance to the next post without classifying.
     (`src/pages/hot-or-not.astro`, `src/pages/api/hot-or-not/next-post.json.ts`) [AI]
 
-## [2025-07-25]
+## 2025-07-25
 
 ### Added
 - Hot-or-Not post curation tool (`src/pages/hot-or-not.astro`, `src/pages/api/hot-or-not/next-post.json.ts`, `src/pages/api/hot-or-not/classify.ts`, `src/data/front-page-posts.json`, `src/data/processed-posts.json`) [AI]
 
-## [2025-07-25]
+## 2025-07-25
 
 ### Changed
 - Updated the project rules to replace the "Feature & Task Workflow" section with a more comprehensive "Task Management" section. This new section clarifies the use of `TASK-LIST-*.md` files as a work-in-progress indicator for all ongoing tasks, enhancing task tracking and resilience. (`.clinerules/CLINE-RULES.md`) [AI]
@@ -75,7 +94,7 @@ All notable changes to the Untitled Sheep project will be documented in this fil
 - Added "Feature & Task Workflow" section to the project rules to standardize how new features and tasks are planned and executed. (`.clinerules/CLINE-RULES.md`) [AI]
 - Updated `CLINE-RULES.md` to require quoting file paths in shell commands to prevent errors with special characters. (`.clinerules/CLINE-RULES.md`) [AI]
 
-## [2025-07-15]
+## 2025-07-15
 
 ### Fixed
 - Page titles now correctly use the `title` field from frontmatter instead of a generic post ID (`src/pages/post/[slug].astro`) [AI]
@@ -94,12 +113,12 @@ All notable changes to the Untitled Sheep project will be documented in this fil
 ### Changed
 - Updated `src/pages/index.astro` to use the new frontpage layout [AI]
 
-## [2023-09-02]
+## 2023-09-02
 
 ### Changed
 - Updated post fetching logic for Astro v3 (`src/utils/getPublishedPosts.ts`, `src/utils/getSortedPosts.ts`, `src/utils/getPostsByTag.ts`) [AI]
 
-## [2025-06-12]
+## 2025-06-12
 
 ### Added
 - Created comprehensive .clinerules/PROJECT-OVERVIEW.md with detailed documentation of the project structure, architecture, and workflows [AI]

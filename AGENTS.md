@@ -1,43 +1,117 @@
-# AI Agent Guidelines for Untitled Sheep Project
-
-This document consolidates AI guidelines, rules, and instructions for working with the Untitled Sheep blog project. This includes rules for Cline, Claude, and any other AI agents working on this codebase.
-
-WiseArchitect&OlympicSmart&Concise&Ternary
+# AI Agent Guidelines
 
 ## Table of Contents
 
-1. Project Overview
-2. Change Logging Requirements
-3. AI-Generated Changes Protocol
-4. File Operations Guidelines
-5. Development Server Management
-6. Git Repository Management
-7. Task Management Workflow
-8. Architecture and Technical Guidelines
-9. Claude Code Specific Settings
+1. [Quick Start](#quick-start)
+2. [Key Reminders](#key-reminders)
+3. [Quick Reference](#quick-reference)
+4. [Coding Guidelines](#coding-guidelines)
+5. [Change Logging Requirements](#change-logging-requirements)
+6. [AI-Generated Changes Protocol](#ai-generated-changes-protocol)
+7. [File Operations Guidelines](#file-operations-guidelines)
+8. [Development Server Management](#development-server-management)
+9. [Git Repository Management](#git-repository-management)
+10. [Task Management Workflow](#task-management-workflow)
+11. [Architecture and Technical Guidelines](#architecture-and-technical-guidelines)
+12. [Claude Code Specific Settings](#claude-code-specific-settings)
+13. [Important Notes](#important-notes)
+
+---
+## Quick Start
+
+1. **Project overview**: [PROJECT-OVERVIEW](docs/PROJECT-OVERVIEW.md) — Technical documentation, project structure, architecture, and workflows
+2. **Change tracking**: [CHANGELOG](./CHANGELOG.md) — Required for all changes
+
+## Key Reminders
+
+- **ALL changes must be logged** in CHANGELOG.md with `[AI]` tag
+- **Quote file paths** in shell commands to handle special characters
+- **Check for running dev server** before starting new instance
+- **Review docs/PROJECT-OVERVIEW.md** before starting work
+- **Use task lists** in `docs/` for complex features
+- **Always run `npm run test`** before committing
+
+## Quick Reference
+
+- **Framework**: Astro.js v5 (see `package.json` for exact version)
+- **Node.js**: v18.14.1 or newer (no engines field in package.json — convention-based)
+- **Architecture**: Static site generator with Content Collections
+- **Language**: Russian with occasional English
+- **Deployment**: Configured for Vercel (`@astrojs/vercel`)
+- **Repository**: https://github.com/urbansheep/untitledsheep-astro.git
+
+## Key Directories
+
+- `src/content/blog/` — Blog posts in Markdown
+- `src/components/` — Reusable UI components
+- `src/layouts/` — Page layouts
+- `src/pages/` — Page routes
+- `src/utils/` — Utility functions
+- `src/styles/` — CSS styles
+- `src/data/` — JSON data files (front-page posts, processed posts, deleted posts)
+- `src/remark/` — Remark plugins (alias-images)
+- `scripts/` — Utility scripts (tweet analysis, transformations)
+- `docs/` — AI agent rules, task lists, project documentation and plans
 
 ---
 
-## Project Overview
+## Coding Guidelines
 
-**Before working on this project, review the comprehensive [PROJECT-OVERVIEW.md](/docs/PROJECT-OVERVIEW.md) file** to understand the project structure, architecture, and workflows. This document will help you quickly orient yourself with the codebase.
+### Think Before Coding
 
-### Quick Reference
-- **Framework**: Astro.js v3 with Node.js v18.14.1+
-- **Architecture**: Static site generator with Content Collections
-- **Language**: Russian with occasional English
-- **Deployment**: Configured for Vercel
-- **Repository**: https://github.com/urbansheep/untitledsheep-astro.git
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
 
-### Key Directories
-- `src/content/blog/` - Blog posts in Markdown
-- `src/components/` - Reusable UI components
-- `src/layouts/` - Page layouts
-- `src/pages/` - Page routes
-- `src/utils/` - Utility functions
-- `src/styles/` - CSS styles
-- `.clinerules/` - AI agent rules and task lists (git-ignored)
-- `docs/` - Project documentation and plans
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them — don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it — don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+### Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
 ---
 
@@ -50,7 +124,7 @@ WiseArchitect&OlympicSmart&Concise&Ternary
 ## [YYYY-MM-DD]
 
 ### Added/Changed/Fixed/Removed
-- Description of change (Files affected) [AI or HUMAN]
+- Description of change (Files affected) [AI or none for "HUMAN"]
 ```
 
 ### Guidelines:
@@ -121,13 +195,6 @@ mv "file with spaces.txt" "new location/"
 2. **Look for existing terminal sessions** running the dev server
 3. **Check for processes on port 4321** (Astro's default port)
 4. **Avoid unnecessary resource usage**
-
-### Available Commands:
-- `npm run dev` - Start local dev server at `localhost:4321`
-- `npm run dev:host` - Start server accessible on local network
-- `npm run test` - Run linting and Astro checks
-- `npm run build` - Build production site
-- `npm run preview` - Preview production build
 
 ---
 
@@ -203,10 +270,14 @@ mv "file with spaces.txt" "new location/"
 - **Utilities**: Helper functions in `src/utils/`
 
 ### Key Utilities:
-- `getPublishedPosts.ts` - Returns published posts only
-- `getSortedPosts.ts` - Returns posts sorted by date
-- `getPostsByTag.ts` - Returns posts filtered by tag
-- `getFeaturedPosts.ts` - Returns curated posts for homepage
+- `getPublishedPosts.ts` — Returns published posts only
+- `getSortedPosts.ts` — Returns posts sorted by date
+- `getPostsByTag.ts` — Returns posts filtered by tag
+- `getFeaturedPosts.ts` — Returns curated posts for homepage
+- `getUniqueTags.ts` — Returns all unique tags used in posts
+- `slugify.js` — Converts strings to URL-friendly slugs
+- `dateFormating.js` — Formats dates for display
+- `showMenuActiveLink.js` — Highlights the current page in the navigation menu
 
 ### Styling:
 - **Custom CSS only** (no styling libraries)
@@ -240,17 +311,6 @@ Located in `.claude/settings.local.json`:
 
 ---
 
-## Quick Reference Links
-
-- **Project overview**: [PROJECT-OVERVIEW.md](../docs/PROJECT-OVERVIEW.md)
-- **Change log**: [CHANGELOG.md](./CHANGELOG.md)
-- **Git commit template**: [.gitmessage](./.gitmessage)
-- **Git repository**: https://github.com/urbansheep/untitledsheep-astro.git
-- **Astro Documentation**: https://docs.astro.build/
-- **Content Collections**: https://docs.astro.build/en/guides/content-collections/
-
----
-
 ## Important Notes
 
 ### Security:
@@ -277,4 +337,11 @@ Located in `.claude/settings.local.json`:
 
 ---
 
-*This document consolidates guidelines from .clinerules/CLINE-RULES.md, .clinerules/PROJECT-OVERVIEW.md, and other project documentation. Keep this file updated as the project evolves.*
+## Quick Reference Links
+
+- **Project overview**: [PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md)
+- **Change log**: [CHANGELOG.md](./CHANGELOG.md)
+- **Git commit template**: [.gitmessage](./.gitmessage)
+- **Git repository**: https://github.com/urbansheep/untitledsheep-astro.git
+- **Astro Documentation**: https://docs.astro.build/
+- **Content Collections**: https://docs.astro.build/en/guides/content-collections/
