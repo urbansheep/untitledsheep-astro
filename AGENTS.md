@@ -134,6 +134,8 @@ When the user corrects a mistake you made:
 2. Append a rule to `LEARNINGS.md` so the same mistake doesn't recur.
 3. Show the user the new rule before continuing.
 
+AFTER THE TASK: analyze course corrections and changes you had to make yourself of by request and note them in LEARNINGS.md.
+
 ## Clarifications and Discussions
 
 During discussion/review phases ask your spec questions in batches of 5 to 7. Use coded approach to option selection to make easier responding like 3A, 4B etc. This saves tokens and user will add extra details as prose if needed.
@@ -149,7 +151,7 @@ During discussion/review phases ask your spec questions in batches of 5 to 7. Us
 ## [YYYY-MM-DD]
 
 ### Added/Changed/Fixed/Removed
-- Description of change (Files affected) [AI or none for "HUMAN"]
+- [AI or none for "HUMAN"] Description of change (Files affected) 
 ```
 
 ### Guidelines:
@@ -195,7 +197,7 @@ Files: src/pages/hot-or-not.astro, src/pages/api/hot-or-not/
 5. **Minimize file checks**: Perform existence checks in batches
 6. **Combine operations**: Use compound commands (`&&`, `||`, `;`)
 7. **Create scripts for complex operations**: Instead of executing commands one by one
-8. **Clean up temporary files**: Remove any temporary files after completing tasks
+8. **Clean up temporary files**: Remove any temporary files after completing tasks.
 
 ### Examples:
 ```bash
