@@ -2,6 +2,17 @@
 
 All notable changes to the Untitled Sheep project will be documented in this file. New on top.
 
+## 2026-05-21
+
+### Added
+- Comprehensive tweet post transformation script with rule-based engine (`scripts/transform-tweets.mjs`) [AI]
+- Complete corpus analysis report for all tweet transformations (`docs/REPORT-git-changed-posts-analysis.md`) [AI]
+- Detailed transformation report with per-file changes (`docs/REPORT-tweet-transformation.md`) [AI]
+
+### Changed
+- Complete tweet post standardization across the entire blog corpus: 636 posts transformed (306 Link→Regular with 🐠, 304 Regular+Via with ☭, 1 Regular+Title+Via with ¶, 25 prefix-only cleanups) (`src/content/blog/*.md`) [AI]
+- Added `твиты` tag to 611 previously untagged tweet posts for consistent categorization (`src/content/blog/*.md`) [AI]
+
 ## 2026-05-19
 
 ### Changed

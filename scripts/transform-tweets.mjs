@@ -2,11 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const BLOG_DIR = path.join(process.cwd(), "src", "content", "blog");
-const REPORT_PATH = path.join(
-    process.cwd(),
-    "docs",
-    "REPORT-tweet-transformation.md"
-);
+const REPORT_PATH = path.join(process.cwd(), "docs", "REPORT-tweet-transformation.md");
 
 const DRY_RUN = process.argv.includes("--dry-run");
 const ONLY_IDS = new Set(
@@ -17,14 +13,21 @@ const ONLY_IDS = new Set(
         .map((id) => id.trim())
 );
 
-const TWEET_LINK_REGEX = /<a\s+[^>]*href=["']([^"']*twitter\.com[^"']*)["'][^>]*>(.*?)<\/a>/gi;
-const VIA_TWITTER_REGEX = /\(\s*via\s+<a[^>]*twitter[^>]*>[^<]*<\/a>\s*\)|\(\s*via\s+Twitter\s*\/[^\)]*\)|\(\s*via\s+twitter\/[^\)]*\)/gi;
-const VIA_PARENS_REGEX = /\(\s*via[^\)]*\)/gi;
-const VIA_PLAIN_REGEX = /\bvia\s+twitter\/[^\s]+/gi;
+// Regexes
+const TWITTER_LINK_REGEX = /<a\s+[^>]*href=["'](https?:\/\/(?:www\.)?(?:twitter|x)\.com\/[^"']*)["'][^>]*>(.*?)<\/a>/gi;
 
-const isRetweetBlock = (text) => /<p>\s*[^<]+:\s*/i.test(text);
-const isUrbansheepRetweet = (text) => /<p>\s*urbansheep:/i.test(text);
+const VIA_TWITTER_REGEX =
+    /\(\s*via\s+(?:<a[^>]*twitter[^>]*>[^<]*<\/a>|Twitter)\s*\/\s*urbansheep\s*\)/gi;
+const VIA_PARENS_REGEX = /\(\s*via[^)]*\)/gi;
+const VIA_PLAIN_REGEX = /\bvia\s+twitter\/\S+/gi;
 
+const URBANSHEEP_PREFIX_IN_P = /<p>\s*urbansheep:\s*/i;
+
+// Icons used to mark transformed posts
+const ICON_SYMBOLS = "¶☭🐠★∞#✶✷✸✹✺✽✿☮❼⌘";
+const ICON_SET = new Set(ICON_SYMBOLS.split(""));
+
+// Helpers
 const extractFrontmatter = (raw) => {
     const match = raw.match(/^---\n([\s\S]*?)\n---\n?/);
     if (!match) return { frontmatter: "", body: raw };
@@ -43,47 +46,146 @@ const parseFrontmatter = (frontmatter) => {
     return data;
 };
 
+const parseTags = (frontmatter) => {
+    const match = frontmatter.match(/^tags:\s*(.*)$/m);
+    if (!match) return null;
+    const inlineValue = match[1].trim();
+    if (inlineValue && !inlineValue.startsWith("-")) {
+        if (inlineValue.startsWith("[")) {
+            return inlineValue
+                .replace(/[\[\]]/g, "")
+                .split(",")
+                .map((t) => t.trim().replace(/^["']|["']$/g, ""))
+                .filter(Boolean);
+        }
+        return [inlineValue.replace(/^["']|["']$/g, "")];
+    }
+    const startIndex = match.index + match[0].length;
+    const lines = frontmatter.slice(startIndex).split("\n");
+    const tags = [];
+    for (const line of lines) {
+        if (!/^\s+-\s+/.test(line)) break;
+        tags.push(line.replace(/^\s+-\s+/, "").trim().replace(/^"|"$/g, ""));
+    }
+    return tags;
+};
+
+const removeTagsBlock = (frontmatter) => {
+    const lines = frontmatter.split("\n");
+    const output = [];
+    let skipping = false;
+    for (const line of lines) {
+        if (!skipping && line.startsWith("tags:")) {
+            skipping = true;
+            continue;
+        }
+        if (skipping) {
+            if (/^\s+-/.test(line)) continue;
+            skipping = false;
+        }
+        output.push(line);
+    }
+    return output.join("\n").trim();
+};
+
+const buildTagsBlock = (tags) => ["tags:", ...tags.map((t) => `    - ${t}`)].join("\n");
+
+const updateTags = (frontmatter, tags) => {
+    const cleaned = removeTagsBlock(frontmatter);
+    return `${cleaned}\n${buildTagsBlock(tags)}`.trim();
+};
+
+const hasIconAnchor = (body) => {
+    // Check if the last <a> tag contains only an icon character
+    const links = [...body.matchAll(/<a\s+[^>]*>([^<]*)<\/a>/g)];
+    if (links.length === 0) return false;
+    const lastLinkText = links[links.length - 1][1].trim();
+    return lastLinkText.length === 1 && ICON_SET.has(lastLinkText);
+};
+
+const getFirstTwitterUrl = (body, frontmatterData) => {
+    // Try from body links first
+    const links = [...body.matchAll(TWITTER_LINK_REGEX)];
+    if (links.length > 0) {
+        // Prefer the last link (usually the anchor)
+        const lastLink = links[links.length - 1];
+        return lastLink[1].replace(/^http:/, "https:");
+    }
+    // Fall back to linkurl
+    if (frontmatterData.linkurl && /twitter\.com/i.test(frontmatterData.linkurl)) {
+        return frontmatterData.linkurl.replace(/^http:/, "https:");
+    }
+    return null;
+};
+
+const stripTwitterLinks = (body) => body.replace(TWITTER_LINK_REGEX, "").trim();
+
 const cleanViaText = (body) =>
     body
         .replace(VIA_TWITTER_REGEX, "")
         .replace(VIA_PARENS_REGEX, "")
         .replace(VIA_PLAIN_REGEX, "")
-        .replace(/\s{2,}/g, " ");
+        .replace(/\s{2,}/g, " ")
+        .trim();
 
-const convertRetweetParagraphs = (body) => {
-    if (!isRetweetBlock(body) || isUrbansheepRetweet(body)) {
-        return body;
+const stripUrbansheepPrefixInBody = (body) =>
+    body.replace(/<p>urbansheep:\s*/gi, "<p>");
+
+const normalizeSpacing = (body) =>
+    body
+        .replace(/\s+<\/p>/g, "</p>")
+        .replace(/<p>\s+<\/p>/g, "")
+        .replace(/<p>\s*<p>/g, "<p>")
+        .replace(/<\/p>\s*<\/p>/g, "</p>")
+        .replace(/<p>\s*$/gm, "")
+        .replace(/^\s*<p>/gm, "<p>")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+const appendAnchor = (body, url, icon) => {
+    const cleaned = body.trim();
+    if (!cleaned.endsWith("</p>")) {
+        return `${cleaned}\n<p><a href="${url}">${icon}</a></p>`;
     }
-
-    return body.replace(/<p>([^<]+:\s*)([\s\S]*?)<\/p>/i, (_match, prefix, rest) => {
-        const cleanedRest = rest.trim();
-        return `<p>${prefix.trim()}</p>\n<blockquote><p>${cleanedRest}</p></blockquote>`;
-    });
+    // Append inside the last paragraph or as a new paragraph
+    const lastPIndex = cleaned.lastIndexOf("<p>");
+    const lastCloseP = cleaned.lastIndexOf("</p>");
+    if (lastPIndex < lastCloseP) {
+        // Insert before closing </p>
+        const before = cleaned.slice(0, lastCloseP).trimEnd();
+        const after = cleaned.slice(lastCloseP);
+        return `${before} <a href="${url}">${icon}</a>${after}`;
+    }
+    return `${cleaned}\n<p><a href="${url}">${icon}</a></p>`;
 };
 
-const normalizeBody = (body) => {
-    let output = cleanViaText(body);
-    output = convertRetweetParagraphs(output);
-    output = output.replace(/\s+<\/p>/g, "</p>");
-    output = output.replace(/<p>\s+<\/p>/g, "");
-    output = output.replace(/\n{3,}/g, "\n\n");
-    return output.trim() + "\n";
-};
+const stripUrbansheepPrefix = (text) =>
+    text.replace(/^urbansheep:\s*/i, "").trim();
 
-const shouldProcess = (raw) => /twitter\.com\//i.test(raw) || /statuses\//i.test(raw);
+const shouldProcess = (raw) =>
+    /twitter\.com\//i.test(raw) || /urbansheep:/i.test(raw) || /via\s+(Twitter|twitter)/i.test(raw);
 
 const run = async () => {
     const files = await fs.readdir(BLOG_DIR);
-    const reportLines = [
-        "# Tweet Transformation Report",
-        "",
-        `Generated: ${new Date().toISOString()}`,
-        `Dry Run: ${DRY_RUN ? "yes" : "no"}`,
-        ONLY_IDS.size ? `Only IDs: ${[...ONLY_IDS].join(", ")}` : "Only IDs: none",
-        "",
-    ];
+    const report = [];
+    const stats = {
+        total: 0,
+        skippedAlreadyTransformed: 0,
+        skippedNoMatch: 0,
+        transformedRegularVia: 0,
+        transformedLinkToRegular: 0,
+        transformedRegularTitleVia: 0,
+        transformedOther: 0,
+        tagsAdded: 0,
+        errors: [],
+    };
 
-    let changedCount = 0;
+    report.push("# Tweet Transformation Report");
+    report.push("");
+    report.push(`Generated: ${new Date().toISOString()}`);
+    report.push(`Dry Run: ${DRY_RUN ? "yes" : "no"}`);
+    report.push(`Only IDs: ${ONLY_IDS.size ? [...ONLY_IDS].join(", ") : "none"}`);
+    report.push("");
 
     for (const file of files) {
         if (!file.endsWith(".md")) continue;
@@ -95,28 +197,174 @@ const run = async () => {
         const { frontmatter, body } = extractFrontmatter(raw);
         const frontmatterData = parseFrontmatter(frontmatter);
 
-        if (ONLY_IDS.size && !ONLY_IDS.has(String(frontmatterData.id))) {
+        if (ONLY_IDS.size && !ONLY_IDS.has(String(frontmatterData.id))) continue;
+
+        stats.total++;
+        const id = frontmatterData.id || "";
+        const fileName = `${file} (id: ${id})`;
+
+        // Skip if already has an icon anchor (already transformed)
+        if (hasIconAnchor(body)) {
+            stats.skippedAlreadyTransformed++;
             continue;
         }
 
-        const normalizedBody = normalizeBody(body);
-        if (normalizedBody === body.trim() + "\n") {
+        const form = (frontmatterData.form || "regular").toLowerCase();
+        const title = frontmatterData.title || "";
+        const hasTitle = title.trim().length > 0;
+        const isTwitterLinkUrl =
+            frontmatterData.linkurl && /twitter\.com/i.test(frontmatterData.linkurl);
+        const hasUrbansheepPrefix = URBANSHEEP_PREFIX_IN_P.test(body);
+        const hasViaTwitter = VIA_TWITTER_REGEX.test(body) || VIA_PARENS_REGEX.test(body) || VIA_PLAIN_REGEX.test(body);
+
+        // Determine if this is a link post that should become regular
+        const isLinkToRegular = form === "link" && isTwitterLinkUrl;
+
+        // Determine if this is a regular post with via text
+        const isRegularVia = form === "regular" && hasUrbansheepPrefix && hasViaTwitter;
+
+        // Determine if this is a regular post with title and via
+        const isRegularTitleVia = form === "regular" && hasTitle && hasUrbansheepPrefix && hasViaTwitter;
+
+        let modifiedBody = body;
+        let modifiedFm = frontmatter;
+        let transformType = null;
+        let twitterUrl = getFirstTwitterUrl(body, frontmatterData);
+
+        if (isLinkToRegular) {
+            // Transform link → regular
+            transformType = "link-to-regular";
+            stats.transformedLinkToRegular++;
+
+            // Get the twitter URL from linkurl if not found in body
+            if (!twitterUrl && frontmatterData.linkurl) {
+                twitterUrl = frontmatterData.linkurl.replace(/^http:/, "https:");
+            }
+
+            // Remove existing twitter links from body
+            modifiedBody = stripTwitterLinks(modifiedBody);
+
+            // If body is empty, populate it from title
+            const bodyContent = modifiedBody.replace(/<p>\s*<\/p>/g, "").trim();
+            if (!bodyContent && hasTitle) {
+                const text = stripUrbansheepPrefix(title.replace(/^["']|["']$/g, ""));
+                modifiedBody = `<p>${text}</p>`;
+            }
+
+            // Update frontmatter: set form=regular, remove linkurl, clear title
+            modifiedFm = modifiedFm
+                .replace(/^(form:\s*).+/m, "$1regular")
+                .replace(/^linkurl:.*\n?/m, "")
+                .replace(/^(title:\s*).+/m, "$1");
+
+            // Add 🐠 anchor
+            if (twitterUrl) {
+                modifiedBody = appendAnchor(modifiedBody, twitterUrl, "🐠");
+            }
+
+            report.push(`- [LINK→REG] ${fileName} — converted link post to regular, added 🐠 icon`);
+        } else if (isRegularVia || isRegularTitleVia) {
+            // Transform regular post with via text
+            transformType = isRegularTitleVia ? "regular-title-via" : "regular-via";
+            if (isRegularTitleVia) {
+                stats.transformedRegularTitleVia++;
+            } else {
+                stats.transformedRegularVia++;
+            }
+
+            // Get twitter URL
+            if (!twitterUrl) {
+                twitterUrl = getFirstTwitterUrl(body, frontmatterData);
+            }
+
+            // Strip prefix and via text
+            modifiedBody = stripUrbansheepPrefixInBody(modifiedBody);
+            modifiedBody = cleanViaText(modifiedBody);
+            modifiedBody = stripTwitterLinks(modifiedBody);
+            modifiedBody = normalizeSpacing(modifiedBody);
+
+            // Determine icon: ¶ for title+via, ☭ for via-only
+            const icon = isRegularTitleVia ? "¶" : "☭";
+
+            // Add anchor
+            if (twitterUrl) {
+                modifiedBody = appendAnchor(modifiedBody, twitterUrl, icon);
+            }
+
+            // Clear title if present (content moved to body or already there)
+            if (hasTitle) {
+                modifiedFm = modifiedFm.replace(/^(title:\s*).+/m, "$1");
+            }
+
+            report.push(`- [REG${isRegularTitleVia ? "+TITLE" : ""}] ${fileName} — cleaned prefix/via, added ${icon} icon`);
+        } else if (hasUrbansheepPrefix) {
+            // Simple prefix removal (no via)
+            transformType = "simple-prefix";
+            stats.transformedOther++;
+            modifiedBody = stripUrbansheepPrefixInBody(modifiedBody);
+            modifiedBody = normalizeSpacing(modifiedBody);
+
+            report.push(`- [PREFIX] ${fileName} — removed urbansheep: prefix`);
+        } else {
+            stats.skippedNoMatch++;
             continue;
         }
 
-        changedCount += 1;
-        reportLines.push(`- ${file} (id: ${frontmatterData.id || ""})`);
+        // Add "твиты" tag if not already present
+        const existingTags = parseTags(modifiedFm) || [];
+        const TWEET_TAG = "твиты";
+        let tagsChanged = false;
+        let finalTags = existingTags;
+
+        if (!existingTags.includes(TWEET_TAG)) {
+            // Only add "твиты" tag to tweet-type transformations (not prefix-only)
+            if (isLinkToRegular || isRegularVia || isRegularTitleVia) {
+                finalTags = [...existingTags, TWEET_TAG];
+                tagsChanged = true;
+                stats.tagsAdded++;
+                report.push(`  → Added tag: ${TWEET_TAG}`);
+            }
+        }
+
+        // Rebuild file
+        let updatedFm = modifiedFm;
+        if (tagsChanged) {
+            updatedFm = updateTags(modifiedFm, finalTags);
+        }
+
+        // Normalize final body
+        const finalBody = normalizeSpacing(modifiedBody);
+        const rebuilt = `---\n${updatedFm}\n---\n\n${finalBody}\n`;
 
         if (!DRY_RUN) {
-            const rebuilt = `---\n${frontmatter}\n---\n\n${normalizedBody}`;
             await fs.writeFile(fullPath, rebuilt);
         }
     }
 
-    reportLines.push("");
-    reportLines.push(`Total changed files: ${changedCount}`);
+    // Summary
+    report.push("");
+    report.push("---");
+    report.push("## Summary");
+    report.push("");
+    report.push(`Total posts with Twitter content: ${stats.total}`);
+    report.push(`Skipped (already transformed): ${stats.skippedAlreadyTransformed}`);
+    report.push(`Skipped (no matching pattern): ${stats.skippedNoMatch}`);
+    report.push("");
+    report.push("### Transformations Applied:");
+    report.push(`- Link→Regular (🐠): ${stats.transformedLinkToRegular}`);
+    report.push(`- Regular+Via (☭): ${stats.transformedRegularVia}`);
+    report.push(`- Regular+Title+Via (¶): ${stats.transformedRegularTitleVia}`);
+    report.push(`- Prefix only: ${stats.transformedOther}`);
+    report.push(`- Tags added: ${stats.tagsAdded}`);
+    report.push("");
+    if (stats.errors.length > 0) {
+        report.push("### Errors:");
+        for (const err of stats.errors) {
+            report.push(`- ${err}`);
+        }
+    }
 
-    await fs.writeFile(REPORT_PATH, reportLines.join("\n"));
+    await fs.writeFile(REPORT_PATH, report.join("\n"));
     console.log(`Report written to ${REPORT_PATH}`);
 };
 
