@@ -9,8 +9,8 @@ const links = [
         href: "/tagged/избранное/",
     },
     {
-        title: "Рубрики",
-        href: "/tagcloud/",
+        title: "Теги",
+        href: "/tags/",
     },
     {
         title: "Кикстартер",
@@ -24,16 +24,12 @@ const links = [
 ---
 
 <header class="header">
-    <div class="title"><a href="/">*Безымянная овца</a></div>
+    <div class="title"><a href="/"><span class="asterisk">*</span>Безымянная овца</a></div>
     <nav class="menu" data-menu>
         <ul role="list" class="list">
             {
                 links.map((link) => (
-                    <li class="item">
-                        <a class="link" href={link.href} data-navLink>
-                            {link.title}
-                        </a>
-                    </li>
+                    <li class="item"><a class="link" href={link.href} data-navLink>{link.title}</a></li>
                 ))
             }
         </ul>
@@ -58,6 +54,16 @@ const links = [
     .title a:hover {
         color: var(--theme-color-base);
         text-decoration: underline;
+    }
+
+    .title .asterisk {
+        vertical-align: super;
+        font-size: smaller;
+        text-decoration: none;
+    }
+
+    .title a:hover .asterisk {
+        text-decoration: none;
     }
 
     .menu {

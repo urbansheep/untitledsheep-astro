@@ -1,0 +1,176 @@
+---
+export const prerender = true;
+
+import Layout from '@/layouts/LayoutBase.astro';
+import { slugify } from '@/utils/slugify.js';
+import { getCollection } from 'astro:content';
+
+const title = "Теги и рубрикатор";
+const description = "";
+
+const posts = await getCollection('blog', (post) => {
+    return !post.data.isDraft && post.data.date <= new Date();
+});
+
+// Collect tags with post counts
+const tagMap = new Map<string, number>();
+
+for (const post of posts) {
+    const tags = post.data.tags || [];
+    for (const tag of tags) {
+        const tagStr = tag.toString();
+        tagMap.set(tagStr, (tagMap.get(tagStr) || 0) + 1);
+    }
+}
+
+// Convert to array and sort (Russian-aware locale)
+const tagCounts = Array.from(tagMap.entries())
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => a.tag.localeCompare(b.tag, 'ru'));
+
+// Separate into cyrillic and latin groups
+const cyrillicRegex = /^[а-яёА-ЯЁ]/;
+const cyrillicTags = tagCounts.filter((t) => cyrillicRegex.test(t.tag));
+const latinTags = tagCounts.filter((t) => !cyrillicRegex.test(t.tag));
+
+// Group tags by their first letter (uppercased)
+function groupByFirstLetter(
+    tags: { tag: string; count: number }[],
+): Map<string, { tag: string; count: number }[]> {
+    const groups = new Map<string, { tag: string; count: number }[]>();
+    for (const item of tags) {
+        const firstLetter = item.tag.charAt(0).toUpperCase();
+        if (!groups.has(firstLetter)) {
+            groups.set(firstLetter, []);
+        }
+        groups.get(firstLetter)!.push(item);
+    }
+    return groups;
+}
+
+const cyrillicGroups = groupByFirstLetter(cyrillicTags);
+const latinGroups = groupByFirstLetter(latinTags);
+
+const totalTags = tagCounts.length;
+---
+
+<Layout title={title} description={description}>
+    <article class="prose">
+        <h1>Теги и рубрикатор Безымянной овцы</h1>
+        <p>Всего в Безымянной овце сейчас используется <strong>{totalTags}</strong> тегов.</p>
+        <p>Крупные рубрики: <a href="/tagged/избранное/">избранное</a>, <a href="/tagged/прекрасное/">прекрасное</a>, <a href="/tagged/любимое/">любимое</a>, <a href="/tagged/цитаты/">цитаты</a>, <a href="/tagged/будущее-прекрасно/">будущее прекрасно</a>.</p>
+        <hr />
+
+        <div class="rubricator">
+            <section class="rubricator-block rubricator-cyrillic">
+                <h2 class="rubricator-block-title">Кириллица</h2>
+                <div class="rubricator-columns">
+                    {Array.from(cyrillicGroups.entries()).map(([letter, items]) => (
+                        <div class="rubricator-group">
+                            <h3 class="rubricator-letter">{letter}</h3>
+                            <ul class="rubricator-tags">
+                                {items.map(({ tag, count }) => (
+                                    <li class="rubricator-tag">
+                                        <a class="rubricator-link" href={`/tagged/${slugify(tag)}/`}>
+                                            {tag}
+                                            <sup class="rubricator-count">{count}</sup>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <section class="rubricator-block rubricator-latin">
+                <h2 class="rubricator-block-title">Латиница</h2>
+                <div class="rubricator-columns">
+                    {Array.from(latinGroups.entries()).map(([letter, items]) => (
+                        <div class="rubricator-group">
+                            <h3 class="rubricator-letter">{letter}</h3>
+                            <ul class="rubricator-tags">
+                                {items.map(({ tag, count }) => (
+                                    <li class="rubricator-tag">
+                                        <a class="rubricator-link" href={`/tagged/${slugify(tag)}/`}>
+                                            {tag}
+                                            <sup class="rubricator-count">{count}</sup>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        </div>
+    </article>
+</Layout>
+
+<style>
+    .rubricator {
+        max-width: 100%;
+    }
+
+    .rubricator-block {
+        margin-bottom: var(--spacing-3xl, 40px);
+    }
+
+    .rubricator-block-title {
+        margin: 0 0 var(--spacing-lg, 16px);
+        font-size: var(--font-size-sm, 1rem);
+        color: var(--color-grey-500, #64748b);
+    }
+
+    /* CSS multi-column layout — adaptive */
+    .rubricator-columns {
+        column-width: 16em;
+        column-gap: var(--spacing-2xl, 32px);
+    }
+
+    /* Prevent letter heading + first link from breaking across columns */
+    .rubricator-group {
+        break-inside: avoid;
+        margin-bottom: var(--spacing-lg, 16px);
+    }
+
+    .rubricator-letter {
+        margin: 0 0 var(--spacing-xs, 4px);
+        font-size: var(--font-size-lg, 1.25rem);
+        font-weight: bold;
+        color: var(--color-grey-600, #475569);
+    }
+
+    .rubricator-tags {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .rubricator-tag {
+        margin: 0;
+        padding: 0;
+        line-height: 1.6;
+    }
+
+    .rubricator-link {
+        background-color: transparent !important;
+        color: var(--theme-color-base, #0369a1) !important;
+        text-decoration: none;
+        padding: 1px 0;
+    }
+
+    .rubricator-link:visited {
+        color: var(--color-grey-700, #334155) !important;
+    }
+
+    .rubricator-link:hover {
+        text-decoration: underline;
+    }
+
+    .rubricator-count {
+        color: var(--color-grey-400, #94a3b8);
+        font-size: 0.75em;
+        margin-left: 2px;
+    }
+</style>

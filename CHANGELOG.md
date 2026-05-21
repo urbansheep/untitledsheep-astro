@@ -5,6 +5,16 @@ All notable changes to the Untitled Sheep project will be documented in this fil
 ## 2026-05-21
 
 ### Added
+- New rubricator page at `/tags/` with tags grouped by first letter, split into Cyrillic and Latin blocks, multi-column CSS layout, and post counts per tag (`src/pages/tags.astro`) [AI]
+
+### Changed
+- Header and footer: renamed "Рубрики" → "Теги", updated `/tagcloud/` → `/tags/` (`src/components/Header.astro`, `src/components/Footer.astro`) [AI]
+- Redirect from `/tagged/` now points to `/tags/` instead of `/tagcloud/` (`src/pages/tagged/index.astro`) [AI]
+
+### Fixed
+- Hot-or-Not POST classify endpoint returns 500 in static mode — added `export const prerender = false` (`src/pages/api/hot-or-not/classify.ts`) [AI]
+
+### Added
 - Comprehensive tweet post transformation script with rule-based engine (`scripts/transform-tweets.mjs`) [AI]
 - Complete corpus analysis report for all tweet transformations (`docs/REPORT-git-changed-posts-analysis.md`) [AI]
 - Detailed transformation report with per-file changes (`docs/REPORT-tweet-transformation.md`) [AI]
