@@ -220,11 +220,17 @@ const run = async () => {
         // Determine if this is a link post that should become regular
         const isLinkToRegular = form === "link" && isTwitterLinkUrl;
 
-        // Determine if this is a regular post with via text
+        // Determine if this is a regular post with via text (with or without prefix)
         const isRegularVia = form === "regular" && hasUrbansheepPrefix && hasViaTwitter;
+
+        // Determine if this is a regular post with via text but NO prefix (via-only)
+        const isRegularViaOnly = form === "regular" && !hasUrbansheepPrefix && hasViaTwitter;
 
         // Determine if this is a regular post with title and via
         const isRegularTitleVia = form === "regular" && hasTitle && hasUrbansheepPrefix && hasViaTwitter;
+
+        // Determine if this is a regular post with title but NO prefix (via-only)
+        const isRegularTitleViaOnly = form === "regular" && hasTitle && !hasUrbansheepPrefix && hasViaTwitter;
 
         let modifiedBody = body;
         let modifiedFm = frontmatter;
@@ -263,10 +269,13 @@ const run = async () => {
             }
 
             report.push(`- [LINK→REG] ${fileName} — converted link post to regular, added 🐠 icon`);
-        } else if (isRegularVia || isRegularTitleVia) {
+        } else if (isRegularVia || isRegularViaOnly || isRegularTitleVia || isRegularTitleViaOnly) {
             // Transform regular post with via text
-            transformType = isRegularTitleVia ? "regular-title-via" : "regular-via";
-            if (isRegularTitleVia) {
+            const hasPrefix = isRegularVia || isRegularTitleVia;
+            const icon = (isRegularTitleVia || isRegularTitleViaOnly) ? "¶" : "☭";
+            transformType = (isRegularTitleVia || isRegularTitleViaOnly) ? "regular-title-via" : "regular-via";
+
+            if (isRegularTitleVia || isRegularTitleViaOnly) {
                 stats.transformedRegularTitleVia++;
             } else {
                 stats.transformedRegularVia++;
@@ -277,26 +286,26 @@ const run = async () => {
                 twitterUrl = getFirstTwitterUrl(body, frontmatterData);
             }
 
-            // Strip prefix and via text
-            modifiedBody = stripUrbansheepPrefixInBody(modifiedBody);
+            // Strip prefix (if present) and via text
+            if (hasPrefix) {
+                modifiedBody = stripUrbansheepPrefixInBody(modifiedBody);
+            }
             modifiedBody = cleanViaText(modifiedBody);
             modifiedBody = stripTwitterLinks(modifiedBody);
             modifiedBody = normalizeSpacing(modifiedBody);
-
-            // Determine icon: ¶ for title+via, ☭ for via-only
-            const icon = isRegularTitleVia ? "¶" : "☭";
 
             // Add anchor
             if (twitterUrl) {
                 modifiedBody = appendAnchor(modifiedBody, twitterUrl, icon);
             }
 
-            // Clear title if present (content moved to body or already there)
+            // Clear title if present
             if (hasTitle) {
                 modifiedFm = modifiedFm.replace(/^(title:\s*).+/m, "$1");
             }
 
-            report.push(`- [REG${isRegularTitleVia ? "+TITLE" : ""}] ${fileName} — cleaned prefix/via, added ${icon} icon`);
+            const suffix = (isRegularTitleVia || isRegularTitleViaOnly) ? "+TITLE" : (isRegularViaOnly || isRegularTitleViaOnly) ? "+VIAONLY" : "";
+            report.push(`- [REG${suffix}] ${fileName} — cleaned via text, added ${icon} icon`);
         } else if (hasUrbansheepPrefix) {
             // Simple prefix removal (no via)
             transformType = "simple-prefix";
@@ -318,7 +327,7 @@ const run = async () => {
 
         if (!existingTags.includes(TWEET_TAG)) {
             // Only add "твиты" tag to tweet-type transformations (not prefix-only)
-            if (isLinkToRegular || isRegularVia || isRegularTitleVia) {
+            if (isLinkToRegular || isRegularVia || isRegularViaOnly || isRegularTitleVia || isRegularTitleViaOnly) {
                 finalTags = [...existingTags, TWEET_TAG];
                 tagsChanged = true;
                 stats.tagsAdded++;

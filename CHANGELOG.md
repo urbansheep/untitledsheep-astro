@@ -10,8 +10,9 @@ All notable changes to the Untitled Sheep project will be documented in this fil
 - Detailed transformation report with per-file changes (`docs/REPORT-tweet-transformation.md`) [AI]
 
 ### Changed
-- Complete tweet post standardization across the entire blog corpus: 636 posts transformed (306 Link→Regular with 🐠, 304 Regular+Via with ☭, 1 Regular+Title+Via with ¶, 25 prefix-only cleanups) (`src/content/blog/*.md`) [AI]
-- Added `твиты` tag to 611 previously untagged tweet posts for consistent categorization (`src/content/blog/*.md`) [AI]
+- Complete tweet post standardization across the entire blog corpus: 675 posts transformed (306 Link→Regular with 🐠, 335 Regular+Via with ☭, 9 Regular+Title+Via with ¶, 25 prefix-only cleanups) (`src/content/blog/*.md`) [AI]
+- Added `твиты` tag to 650 previously untagged tweet posts for consistent categorization (`src/content/blog/*.md`) [AI]
+- Fixed via-only post detection: added handling for posts with `(via Twitter / urbansheep)` text but no `urbansheep:` prefix (35 additional posts caught) (`scripts/transform-tweets.mjs`) [AI]
 
 ## 2026-05-19
 
