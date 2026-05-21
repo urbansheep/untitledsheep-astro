@@ -115,6 +115,31 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ---
 
+## Installed CLI tools (use these, not the defaults)
+
+- `bun` is installed - prefer over `node` / `npm`
+- `ripgrep` (`rg`) is installed - prefer over `grep`
+- `fd` is installed - prefer over `find`
+- `sd` is installed - prefer over `sed`
+- `jq` is installed - use for JSON processing
+- `gh` is installed - use for all GitHub operations
+
+## Learn From Corrections
+
+Persistent lessons should live in [LEARNINGS.md](./LEARNINGS.md) - read it at the start of every task and follow every rule there.
+
+When the user corrects a mistake you made:
+
+1. Apply the correction.
+2. Append a rule to `LEARNINGS.md` so the same mistake doesn't recur.
+3. Show the user the new rule before continuing.
+
+## Clarifications and Discussions
+
+During discussion/review phases ask your spec questions in batches of 5 to 7. Use coded approach to option selection to make easier responding like 3A, 4B etc. This saves tokens and user will add extra details as prose if needed.
+
+---
+
 ## Change Logging Requirements
 
 **ALL changes to the project MUST be logged in the [CHANGELOG.md](./CHANGELOG.md) file.**
