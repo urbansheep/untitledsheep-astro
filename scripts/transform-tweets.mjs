@@ -17,7 +17,7 @@ const ONLY_IDS = new Set(
 const TWITTER_LINK_REGEX = /<a\s+[^>]*href=["'](https?:\/\/(?:www\.)?(?:twitter|x)\.com\/[^"']*)["'][^>]*>(.*?)<\/a>/gi;
 
 const VIA_TWITTER_REGEX =
-    /\(\s*via\s+(?:<a[^>]*twitter[^>]*>[^<]*<\/a>|Twitter)\s*\/\s*urbansheep\s*\)/gi;
+    /\(\s*via\s+(?:\s*<a[^>]*twitter[^>]*>[^<]*?\/\s*urbansheep[^<]*<\/a>\s*|<a[^>]*twitter[^>]*>[^<]*<\/a>\s*\/\s*urbansheep|Twitter\s*\/\s*urbansheep)\s*\)/gi;
 const VIA_PARENS_REGEX = /\(\s*via[^)]*\)/gi;
 const VIA_PLAIN_REGEX = /\bvia\s+twitter\/\S+/gi;
 

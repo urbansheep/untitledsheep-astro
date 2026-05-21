@@ -14,6 +14,10 @@ All notable changes to the Untitled Sheep project will be documented in this fil
 - Added `твиты` tag to 650 previously untagged tweet posts for consistent categorization (`src/content/blog/*.md`) [AI]
 - Fixed via-only post detection: added handling for posts with `(via Twitter / urbansheep)` text but no `urbansheep:` prefix (35 additional posts caught) (`scripts/transform-tweets.mjs`) [AI]
 
+### Fixed
+- Fixed `VIA_TWITTER_REGEX` to match `/ urbansheep` inside `<a>` tag text, catching 1 edge-case post (4849976.md) that was missed (`scripts/transform-tweets.mjs`) [AI]
+- Manually fixed 5636433.md: removed remaining `urbansheep:` prefix from multi-paragraph post and replaced `&para` entity with proper `¶` character (`src/content/blog/5636433.md`) [AI]
+
 ## 2026-05-19
 
 ### Changed
