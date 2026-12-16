@@ -1,374 +1,59 @@
-# AI Agent Guidelines
+# Untitled Sheep — project instructions
 
-## Table of Contents
+## Start here
 
-1. [Quick Start](#quick-start)
-2. [Key Reminders](#key-reminders)
-3. [Quick Reference](#quick-reference)
-4. [Coding Guidelines](#coding-guidelines)
-5. [Change Logging Requirements](#change-logging-requirements)
-6. [AI-Generated Changes Protocol](#ai-generated-changes-protocol)
-7. [File Operations Guidelines](#file-operations-guidelines)
-8. [Development Server Management](#development-server-management)
-9. [Git Repository Management](#git-repository-management)
-10. [Task Management Workflow](#task-management-workflow)
-11. [Architecture and Technical Guidelines](#architecture-and-technical-guidelines)
-12. [Claude Code Specific Settings](#claude-code-specific-settings)
-13. [Important Notes](#important-notes)
+- Work from the Git root `untitledsheep-astro/`. Check `git rev-parse --show-toplevel` and `git status --short --branch` first. Sibling review reports are local evidence. Keep them out of the site and repository.
+- Read [project learnings](LEARNINGS.md) and consult the [project overview](docs/PROJECT-OVERVIEW.md) for context. Verify versions, commands and behavior against the current checkout.
+- When available, consult `~/.agents/AGENTS.md` and the topic index `~/.agents/LEARNINGS.md`. Read only relevant machine notes. This checkout must remain usable without those files.
+- Inspect existing changes before editing. Preserve unrelated work, including edits within the same file. Continue around parallel edits unless they conflict with the task.
 
----
-## Quick Start
+## Collaboration and scope
 
-1. **Project overview**: [PROJECT-OVERVIEW](docs/PROJECT-OVERVIEW.md) — Technical documentation, project structure, architecture, and workflows
-2. **Change tracking**: [CHANGELOG](./CHANGELOG.md) — Required for all changes
+- Confirm facts locally. State material assumptions and ask only about consequential unresolved choices. Carry approved decisions across handoffs.
+- Give each next-step option a unique code of 2–3 uppercase letters and a number, such as `AR1`. Recommend at most one.
+- Define observable success criteria before editing. For bugs, reproduce the failure and verify the fix. For refactors, compare behavior before and after.
+- Keep changes focused. Follow local style, reuse established components and keep each business rule in one place. Avoid speculative abstractions and unrelated cleanup.
+- For complex features, maintain `docs/PLAN-<feature>.md` and `docs/TASK-LIST-<feature>.md`. Track checks and open decisions. Use the `DONE-LIST-` convention when an authorized rename closes the task.
+- Save durable, verified project lessons in [LEARNINGS.md](LEARNINGS.md). Update an existing entry when possible. Include context, evidence and a way to recheck. Keep machine-specific observations in shared memory.
 
-## Key Reminders
+## Project map
 
-- **ALL changes must be logged** in CHANGELOG.md with `[AI]` tag
-- **Quote file paths** in shell commands to handle special characters
-- **Check for running dev server** before starting new instance
-- **Review docs/PROJECT-OVERVIEW.md** before starting work
-- **Use task lists** in `docs/` for complex features
-- **Always run `npm run test`** before committing
+Untitled Sheep is a mostly Russian-language Astro blog. Preserve the author's wording, typography and embedded HTML when changing presentation.
 
-## Quick Reference
+- Use Node and npm with [package.json](package.json) and [package-lock.json](package-lock.json). Check the active Node version, [.nvmrc](.nvmrc) and the locked Astro engine range when diagnosing environment problems.
+- [Astro configuration](astro.config.mjs) selects static output and Vercel. Check individual routes for on-demand rendering. Review server-side writes separately from static pages.
+- Posts live in `src/content/blog/`. Follow the [collection schema](src/content/config.ts) and [publication filter](src/utils/getPublishedPosts.ts) for drafts and future dates. Reuse helpers in `src/utils/` for sorting, tags, slugs and dates.
+- Follow routes in `src/pages/`, layouts in `src/layouts/` and reusable UI in `src/components/`. Keep custom CSS, self-hosted fonts, semantic HTML and minimal client JavaScript.
+- Before changing editorial selection, trace the actual reader and writer. See [local curation data](LEARNINGS.md#local-curation-data).
 
-- **Framework**: Astro.js v5 (see `package.json` for exact version)
-- **Node.js**: v18.14.1 or newer (no engines field in package.json — convention-based)
-- **Architecture**: Static site generator with Content Collections
-- **Language**: Russian with occasional English
-- **Deployment**: Configured for Vercel (`@astrojs/vercel`)
-- **Repository**: https://github.com/urbansheep/untitledsheep-astro.git
+## Archive changes
 
-## Key Directories
+1. Separate presentation changes from edits to source posts. Identify candidates by search, then confirm the exact frontmatter ID and file path. Record the intended changes and baseline before a batch.
+2. Inspect the script's filters and all writes, including reports. Preview a small representative sample in an isolated copy. Follow the [tweet checks](LEARNINGS.md#tweet-transformation-checks) before running tweet scripts.
+3. Compare affected IDs, slugs, dates, titles, forms, tags, source links and media against the baseline. Preserve every field outside the approved transformation. Investigate unexpected losses before expanding the batch.
+4. Repeat the transformation on the sample. Expect no further content changes. For route or metadata changes, compare affected post and tag URLs, pagination, RSS and sitemap against the baseline.
 
-- `src/content/blog/` — Blog posts in Markdown
-- `src/components/` — Reusable UI components
-- `src/layouts/` — Page layouts
-- `src/pages/` — Page routes
-- `src/utils/` — Utility functions
-- `src/styles/` — CSS styles
-- `src/data/` — JSON data files (front-page posts, processed posts, deleted posts)
-- `src/remark/` — Remark plugins (alias-images)
-- `scripts/` — Utility scripts (tweet analysis, transformations)
-- `docs/` — AI agent rules, task lists, project documentation and plans
+## Verification
 
----
+- Check existing server sessions and port 4321 before starting `npm run dev`. Verify the checkout and use the URL Astro actually prints. Keep the server local unless network access was requested.
+- For checks without lint autofixes, use the applicable commands below. Astro may generate local metadata.
 
-## Coding Guidelines
-
-### Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them — don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-### Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-### Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it — don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-### Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
+```sh
+npm run lint:editorconfig
+./node_modules/.bin/stylelint "src/**/*.{astro,css}"
+./node_modules/.bin/eslint .
+npm run check
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-## Installed CLI tools (use these, not the defaults)
-
-- `bun` is installed - prefer over `node` / `npm`
-- `ripgrep` (`rg`) is installed - prefer over `grep`
-- `fd` is installed - prefer over `find`
-- `sd` is installed - prefer over `sed`
-- `jq` is installed - use for JSON processing
-- `gh` is installed - use for all GitHub operations
-
-## Learn From Corrections
-
-Persistent lessons should live in [LEARNINGS.md](./LEARNINGS.md) - read it at the start of every task and follow every rule there.
-
-When the user corrects a mistake you made:
-
-1. Apply the correction.
-2. Append a rule to `LEARNINGS.md` so the same mistake doesn't recur.
-3. Show the user the new rule before continuing.
-
-AFTER THE TASK: analyze course corrections and changes you had to make yourself of by request and note them in LEARNINGS.md.
-
-## Clarifications and Discussions
-
-During discussion/review phases ask your spec questions in batches of 5 to 7. Use coded approach to option selection to make easier responding like 3A, 4B etc. This saves tokens and user will add extra details as prose if needed.
-
----
-
-## Change Logging Requirements
-
-**ALL changes to the project MUST be logged in the [CHANGELOG.md](./CHANGELOG.md) file.**
-
-### Format Required:
-```markdown
-## [YYYY-MM-DD]
-
-### Added/Changed/Fixed/Removed
-- [AI or none for "HUMAN"] Description of change (Files affected) 
-```
-
-### Guidelines:
-1. **Group changes by type** (Added, Changed, Fixed, Removed)
-2. **Provide clear, concise description** of each change
-3. **Include files or directories affected** in parentheses
-4. **Mark ALL AI-generated changes** with `[AI]` tag
-5. **Human changes do not require a tag** (assumed by default)
-6. **Include brief explanation** of why the change was made if not obvious
-
----
-
-## AI-Generated Changes Protocol
-
-When changes are made by AI assistants (Cline, Claude, etc.):
-
-### Commit Requirements:
-1. **ALL changes must be clearly marked** with `[AI]` in the changelog
-2. **Commit message should include "[AI]"** at the beginning
-3. **Document the prompt or task** that led to the AI-generated changes
-4. **Review AI-generated code thoroughly** before committing
-
-### Example Commit Message:
-```
-[AI] Add: Hot-or-Not post curation tool
-
-- Created post classification interface
-- Added API endpoints for post management
-- Implemented client-side interaction logic
-
-Files: src/pages/hot-or-not.astro, src/pages/api/hot-or-not/
-```
-
----
-
-## File Operations Guidelines
-
-### Efficiency Rules:
-1. **Pre-plan operations**: Plan the entire sequence before executing
-2. **Batch similar operations**: Group similar operations together
-3. **Use wildcards and patterns**: Operate on multiple files at once
-4. **Quote file paths**: Always enclose paths in quotes (`"`) to prevent shell interpretation
-5. **Minimize file checks**: Perform existence checks in batches
-6. **Combine operations**: Use compound commands (`&&`, `||`, `;`)
-7. **Create scripts for complex operations**: Instead of executing commands one by one
-8. **Clean up temporary files**: Remove any temporary files after completing tasks.
-
-### Examples:
-```bash
-# Good: Batch operations
-ls -la file1.txt file2.txt
-rm -f file1.txt file2.txt
-
-# Better: Pattern matching
-rm -f *.txt
-
-# Required: Quote paths with special characters
-mv "file with spaces.txt" "new location/"
-```
-
----
-
-## Development Server Management
-
-**Before launching a new test blog instance** with `npm run dev`:
-
-1. **Check if one is already running** to avoid port conflicts
-2. **Look for existing terminal sessions** running the dev server
-3. **Check for processes on port 4321** (Astro's default port)
-4. **Avoid unnecessary resource usage**
-
----
-
-## Git Repository Management
-
-### Commit Guidelines:
-1. **Write descriptive commit messages** explaining the purpose
-2. **Use imperative mood** (e.g., "Add feature" not "Added feature")
-3. **Reference issue numbers** when applicable
-4. **Keep commits focused** on single logical change
-5. **For AI changes, prefix with "[AI]"**
-6. **Use provided `.gitmessage` template**
-7. **Commit `CHANGELOG.md` last** to ensure it includes all other changes in a batch.
-
-### Branching Strategy:
-- `main` branch should always be deployable
-- `feature/description` for new features
-- `fix/description` for bug fixes
-
-### Before Committing:
-1. **Run `npm run test`** to ensure all checks pass
-2. **Update CHANGELOG.md** with your changes
-3. **Review all changes** for project standards
-4. **Ensure no sensitive information** is included
-
----
-
-## Task Management Workflow
-
-### 1. Task Definition & Planning
-- **Task-List Files**: Create `TASK-LIST-<feature-name>.md` in `docs/` directory
-- **PRD for Complex Features**: Create `PLAN-<feature-name>.md` in `docs/` directory
-- **Branching**: Each feature gets corresponding Git branch
-- **Break down work** into small, actionable steps
-
-### 2. Execution
-- **Continuous Reference**: Refer to task list throughout work
-- **Dynamic Updates**: Revise task list as requirements evolve
-- **Track Progress**: Update status in task lists
-
-### 3. Review & Completion
-- **Pre-Commit Review**: Ensure work aligns with plan
-- **Cleanup**: Rename `TASK-LIST-*.md` to `DONE-LIST-*.md` when complete
-
-### Example Task List Structure:
-```markdown
-# Development Task List: Feature Name
-
-**Phase 1: Setup**
-- [ ] 1. Create necessary directories
-- [ ] 2. Set up data structures
-
-**Phase 2: Implementation**
-- [ ] 3. Create API endpoints
-- [ ] 4. Build frontend interface
-```
-
----
-
-## Architecture and Technical Guidelines
-
-### Content Management:
-- **Blog posts**: Markdown files in `src/content/blog/`
-- **Schema validation**: Defined in `src/content/config.ts`
-- **Post types**: regular, link, quote, photo, photogallery, video, audio, chat
-- **Drafts**: Posts with `isDraft: true` won't be published
-- **Future posts**: Posts with future dates won't appear
-
-### Component Structure:
-- **Layouts**: `LayoutBase.astro`, `LayoutContent.astro`
-- **Components**: Reusable UI in `src/components/`
-- **Pages**: Route-based in `src/pages/`
-- **Utilities**: Helper functions in `src/utils/`
-
-### Key Utilities:
-- `getPublishedPosts.ts` — Returns published posts only
-- `getSortedPosts.ts` — Returns posts sorted by date
-- `getPostsByTag.ts` — Returns posts filtered by tag
-- `getFeaturedPosts.ts` — Returns curated posts for homepage
-- `getUniqueTags.ts` — Returns all unique tags used in posts
-- `slugify.js` — Converts strings to URL-friendly slugs
-- `dateFormating.js` — Formats dates for display
-- `showMenuActiveLink.js` — Highlights the current page in the navigation menu
-
-### Styling:
-- **Custom CSS only** (no styling libraries)
-- **Self-hosted fonts** for performance
-- **Image optimization** via Astro's built-in tools
-
----
-
-## Claude Code Specific Settings
-
-### Permissions Configuration:
-Located in `.claude/settings.local.json`:
-```json
-{
-  "permissions": {
-    "allow": [
-      "Bash(tree:*)",
-      "Bash(find:*)"
-    ],
-    "deny": [],
-    "ask": []
-  }
-}
-```
-
-### Claude Code Integration Notes:
-- This project is configured to work with Claude Code
-- File paths should always be quoted in shell commands
-- Use efficient file operations to minimize command calls
-- Batch operations when possible for better performance
-
----
-
-## Important Notes
-
-### Security:
-- **Never commit sensitive information**
-- **Review all AI-generated code** before committing
-- **Follow security best practices** for web development
-
-### Performance:
-- **Images are automatically optimized** by Astro
-- **CSS is minified** in production builds
-- **Static generation** for fast page loads
-- **Minimal JavaScript** for better performance
-
-### Accessibility:
-- **Add ARIA labels** where needed (planned improvement)
-- **Use semantic HTML** structures
-- **Ensure keyboard navigation** works properly
-
-### Future Considerations:
-- Dark theme implementation planned
-- Search functionality (PageFind or FuseJS) planned
-- Typography improvements planned
-- Analytics integration with Partytown planned
-
----
-
-## Quick Reference Links
-
-- **Project overview**: [PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md)
-- **Change log**: [CHANGELOG.md](./CHANGELOG.md)
-- **Git commit template**: [.gitmessage](./.gitmessage)
-- **Git repository**: https://github.com/urbansheep/untitledsheep-astro.git
-- **Astro Documentation**: https://docs.astro.build/
-- **Content Collections**: https://docs.astro.build/en/guides/content-collections/
+- Run `npm run build` for changes affecting rendered output. Inspect generated pages and links, including a real affected post. A successful build alone cannot detect lost content.
+- For UI changes, exercise the affected page at mobile and desktop widths. Check keyboard navigation, visible focus and, for dismissible controls, Escape and focus return. Show a screenshot or working preview and describe what happened.
+- Before committing, run `npm run test`. **It runs Stylelint and ESLint with `--fix`.** Use an isolated copy of the intended changes if autofixes could touch unrelated work. Inspect resulting changes and report any checks skipped or blocked.
+
+## Files, security and publication
+
+- Quote paths. Prefer `fd`, `rg` and `jq` for inspection. Passing a filename to `sd` edits it in place. Do not delete, move or overwrite user data without an explicit request. Leave user archives unopened unless requested.
+- Keep secrets and private reports out of code, logs and public assets. Validate untrusted input and enforce authentication and authorization for exposed write operations. Test mutations against disposable local data.
+- Log every change in [CHANGELOG.md](CHANGELOG.md), newest date first. Group by Added, Changed, Fixed or Removed. Prefix AI entries with `[AI]` and name affected files and the reason for the change.
+- Keep `main` deployable. Use `feature/<description>` or `fix/<description>` for feature or fix branches. Commit only when requested or agreed. Follow [.gitmessage](.gitmessage), prefix AI commits with `[AI]` and summarize the task in the body.
+- Stage only intended paths or hunks, updating the changelog last. Inspect `git diff --cached` before committing. Use `gh` for GitHub operations.
+- Treat a push to `main` as a potential production deployment. Review the full outgoing commit range and content changes against the verified remote base, including earlier local commits. Obtain explicit permission before every push.

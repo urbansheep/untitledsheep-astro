@@ -2,6 +2,11 @@
 
 All notable changes to the Untitled Sheep project will be documented in this file. New on top.
 
+## 2026-12-16
+
+### Changed
+- [AI] Updated agent guidance for archive edits, verification and publication. Recorded tweet script side effects and local curation paths (AGENTS.md, LEARNINGS.md).
+
 ## 2026-05-21
 
 ### Added
