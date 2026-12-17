@@ -52,18 +52,27 @@ const cyrillicGroups = groupByFirstLetter(cyrillicTags);
 const latinGroups = groupByFirstLetter(latinTags);
 
 const totalTags = tagCounts.length;
+
+// Russian pluralization helper
+function pluralizeTags(n: number): string {
+    const lastDigit = n % 10;
+    const lastTwoDigits = n % 100;
+    if (lastDigit === 1 && lastTwoDigits !== 11) return "тег";
+    if (lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) return "тега";
+    return "тегов";
+}
 ---
 
 <Layout title={title} description={description}>
     <article class="prose">
-        <h1>Теги и рубрикатор Безымянной овцы</h1>
-        <p>Всего в Безымянной овце сейчас используется <strong>{totalTags}</strong> тегов.</p>
+        <h1>Теги Безымянной овцы</h1>
+        <p>Всего в Безымянной овце сейчас используется <strong>{totalTags}</strong> {pluralizeTags(totalTags)}.</p>
         <p>Крупные рубрики: <a href="/tagged/избранное/">избранное</a>, <a href="/tagged/прекрасное/">прекрасное</a>, <a href="/tagged/любимое/">любимое</a>, <a href="/tagged/цитаты/">цитаты</a>, <a href="/tagged/будущее-прекрасно/">будущее прекрасно</a>.</p>
         <hr />
 
         <div class="rubricator">
             <section class="rubricator-block rubricator-cyrillic">
-                <h2 class="rubricator-block-title">Кириллица</h2>
+                <h2 class="rubricator-block-title">На русском</h2>
                 <div class="rubricator-columns">
                     {Array.from(cyrillicGroups.entries()).map(([letter, items]) => (
                         <div class="rubricator-group">
@@ -84,7 +93,7 @@ const totalTags = tagCounts.length;
             </section>
 
             <section class="rubricator-block rubricator-latin">
-                <h2 class="rubricator-block-title">Латиница</h2>
+                <h2 class="rubricator-block-title">На иностранном</h2>
                 <div class="rubricator-columns">
                     {Array.from(latinGroups.entries()).map(([letter, items]) => (
                         <div class="rubricator-group">

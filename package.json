@@ -20,37 +20,61 @@
     "info": "astro info",
     "preview": "astro preview",
     "preview:host": "astro preview --host",
-    "astro": "astro"
+    "astro": "astro",
+    "archive:check": "node scripts/archive/check.mjs",
+    "archive:test": "node --test scripts/archive/*.test.mjs",
+    "archive:verify": "npm run archive:test && npm run build && npm run archive:check -- --built"
   },
   "dependencies": {
-    "@astrojs/node": "^9.5.2",
-    "@astrojs/rss": "^4.0.15",
-    "@astrojs/sitemap": "^3.7.0",
-    "@astrojs/vercel": "^9.0.4",
-    "@resvg/resvg-js": "^2.6.0",
-    "astro": "^5.16.15",
-    "satori": "^0.10.11",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vercel": "^12.0.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.5.2",
+    "satori": "^0.66.1",
     "satori-html": "^0.3.2",
-    "typescript": "^5.2.2"
+    "typescript": "^6.0.3",
+    "hast-util-from-html": "^2.1.0",
+    "hast-util-to-html": "^9.0.7",
+    "hast-util-to-text": "^4.0.5",
+    "unified": "^11.0.5",
+    "remark-parse": "^11.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-rehype": "^11.1.2",
+    "rehype-raw": "^7.0.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.6",
-    "@typescript-eslint/parser": "^6.11.0",
-    "astro-compress": "^2.2.3",
-    "autoprefixer": "^10.4.16",
-    "cssnano": "^6.0.1",
-    "editorconfig-checker": "^5.1.2",
-    "eslint": "^8.54.0",
-    "eslint-plugin-astro": "^0.29.1",
-    "eslint-plugin-jsx-a11y": "^6.8.0",
-    "postcss-html": "^1.5.0",
-    "postcss-preset-env": "^9.3.0",
-    "prettier": "^3.1.0",
-    "prettier-plugin-astro": "^0.12.2",
-    "stylelint": "^15.11.0",
-    "stylelint-config-astro": "^1.0.4",
-    "stylelint-config-html": "^1.1.0",
-    "stylelint-config-standard": "^34.0.0",
-    "stylelint-order": "^6.0.3"
+    "@astrojs/check": "^0.9.12",
+    "@typescript-eslint/parser": "^8.76.0",
+    "autoprefixer": "^10.7.1",
+    "cssnano": "^10.1.1",
+    "editorconfig-checker": "^7.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "postcss-html": "^2.0.1",
+    "postcss-preset-env": "^11.6.3",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "stylelint": "^18.2.0",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-standard": "^41.1.0",
+    "stylelint-order": "^9.0.0",
+    "yaml": "^2.9.1",
+    "@eslint/js": "^10.0.1",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.76.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "overrides": {
+    "@vercel/routing-utils": {
+      "path-to-regexp": "6.3.0"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.1.9"
+    },
+    "css-what": "^8.1.0"
   }
 }

@@ -18,6 +18,8 @@ async function readJson(fileName: string): Promise<string[]> {
   }
 }
 
+export const prerender = false;
+
 export const GET: APIRoute = async () => {
   const allPosts = await getPublishedPosts();
 
@@ -34,7 +36,7 @@ export const GET: APIRoute = async () => {
   ]);
 
   const unclassifiedPosts = allPosts.filter(
-    (post) => !classifiedSlugs.has(post.slug)
+    (post) => !classifiedSlugs.has(post.id)
   );
 
   if (unclassifiedPosts.length === 0) {
@@ -46,10 +48,9 @@ export const GET: APIRoute = async () => {
 
   const randomIndex = Math.floor(Math.random() * unclassifiedPosts.length);
   const randomPost = unclassifiedPosts[randomIndex];
-  const { Content } = await randomPost.render();
 
   const postForClient = {
-    slug: randomPost.slug,
+    slug: randomPost.id,
     data: randomPost.data,
     body: randomPost.body,
     stats: {

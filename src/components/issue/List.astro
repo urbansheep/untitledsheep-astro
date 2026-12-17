@@ -1,0 +1,21 @@
+---
+import type { Issue } from "./selection";
+interface Props {
+    items: Issue["reads"];
+    compact?: boolean;
+}
+const { items, compact } = Astro.props;
+---
+
+<div class="stories">
+    {items.map((item) => (
+        <a href={item.href}>
+            {!compact && (
+                <small>
+                    {item.topic} · {item.year}
+                </small>
+            )}
+            {item.title}
+        </a>
+    ))}
+</div>

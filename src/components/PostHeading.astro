@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPostTitles } from "@/utils/postTitles";
+
+interface Props {
+    post: CollectionEntry<"blog">;
+    standalone?: boolean;
+}
+
+const { post, standalone = false } = Astro.props;
+const Heading = standalone ? "h1" : "h2";
+const { heading, label } = getPostTitles(post);
+const link = post.data.form === "link" && post.data.linkurl;
+---
+
+{(heading || link) ? (
+    <Heading class="header">
+        {link ? (
+            <>→ <a href={link} target="_blank" rel="noopener noreferrer nofollow">{heading || label}</a></>
+        ) : heading}
+    </Heading>
+) : standalone && <h1 class="visually-hidden">{label}</h1>}

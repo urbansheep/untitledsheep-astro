@@ -1,0 +1,28 @@
+---
+import type { Issue } from "./selection";
+interface Props {
+    item: Issue["cover"];
+    detail?: boolean;
+    bare?: boolean;
+}
+const { item, detail, bare } = Astro.props;
+---
+
+<a class="photo" href={item.href} title={item.title}>
+    <img
+        src={item.src}
+        alt={item.title}
+        style={{ objectPosition: item.position }}
+    />
+    {!bare && (
+        <span>
+            {detail && (
+                <small>
+                    {item.topic} · {item.year}
+                </small>
+            )}
+            <b>{item.title}</b>
+            {!detail && <small>{item.date}</small>}
+        </span>
+    )}
+</a>

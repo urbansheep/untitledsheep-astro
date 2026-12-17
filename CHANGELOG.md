@@ -2,10 +2,41 @@
 
 All notable changes to the Untitled Sheep project will be documented in this file. New on top.
 
-## 2026-12-16
+## 2026-12-17
+
+### Fixed
+- [AI] Restored the 2007 Tumblr and 2010 CCP screenshots in src/content/blog/{105494,1434411432}.md from local archives. Recorded their checksums in scripts/archive/media.json and added a text fallback for failed external images in src/layouts/LayoutBase.astro.
+- [AI] Recovered three Tumblr photos in src/assets/media and archived 39 other external files in public/media. Added checks for missing photo files and archived links in scripts/archive.
+- [AI] Applied the selected navigation labels in src/utils/postTitles.js and preserved the original article wording in src/content/blog.
 
 ### Changed
+- [AI] Promoted the side-by-side issue to the homepage. Shared its markup with the local prototype, kept controls in the prototype, and limited footer underlines to tag names beside light gray counts (src/pages/index.astro, src/components/issue/{Issue,Lead}.astro, src/layouts/LayoutBase.astro, src/pages/prototype/issue/[view].astro, src/styles/issue.css, docs/PROJECT-OVERVIEW.md, docs/{PLAN,TASK-LIST}-home-prototype.md).
+- [AI] Reused the site header, fonts and theme in the issue prototype and removed diagonal arrows on internal links (src/pages/prototype/issue/[view].astro, src/styles/issue.css). Documented Russian publication dates without the year suffix and applied the rule in the shared date formatter (DESIGN.md, src/utils/dateFormating.js).
+
+### Added
+- [AI] Added a dev-only editorial homepage with three switchable central layouts, linked archive selections and a grouped tag footer (src/pages/prototype/issue/[view].astro, src/components/issue, src/styles/issue.css, docs/PLAN-home-prototype.md, docs/TASK-LIST-home-prototype.md).
+
+## 2026-12-16
+
+### Added
+- [AI] Filled wireframes F–J with linked archive posts and added a wireframe toggle (src/components/LiveSheet.astro, src/pages/prototype/wire/[layout].astro).
+- [AI] Added five mixed-content wireframes F–J with individual photos, article links, excerpts and quotations (src/pages/prototype/wire/[layout].astro).
+- [AI] Added a side-by-side comparison of five homepage wireframes with individual mobile reading orders (src/pages/prototype/wire/[layout].astro).
+- [AI] Compared five dev-only homepage layouts using an archive selection (src/pages/prototype/[edition].astro, src/components/EditionSwitch.astro, src/styles/edition.css, docs/PLAN-home-prototype.md, docs/TASK-LIST-home-prototype.md).
+- [AI] Added Git and built-site archive checks with regression tests and usage instructions (scripts/archive, package.json, package-lock.json, README.md).
+
+### Changed
+- [AI] Updated Astro to 7.5.2, the Vercel adapter to 12.0.2 and the Node.js target to 24. Updated dependencies and security overrides, migrated content collections and ESLint, and aligned PostCSS and browser configuration (package.json, package-lock.json, astro.config.mjs, src/content.config.ts, eslint.config.mjs, postcss.config.js, .browserslistrc, .nvmrc).
+- [AI] Kept local curation data out of Vercel functions and disabled production curation writes until authentication and persistent storage are available (astro.config.mjs, src/pages/api/hot-or-not).
+- [AI] Separate authored headings from navigation labels in cards, post pages, favorites, API and RSS. Share Markdown parsing with archive checks and test the title rules (src/utils, src/components, src/pages, src/styles/global.css, scripts/archive, package.json, package-lock.json, README.md).
 - [AI] Updated agent guidance for archive edits, verification and publication. Recorded tweet script side effects and local curation paths (AGENTS.md, LEARNINGS.md).
+
+### Fixed
+- [AI] Replace the whole random card on the homepage and use post slugs for pagination and RSS. Render feed content with absolute image URLs (src/pages/index.astro, src/pages/post/[slug].astro, src/pages/rss.xml.ts).
+- [AI] Recovered 19 posts after tweet normalization. Restored 15 titles verbatim, kept two titles without numeric IDs, and moved two lost passages into the body with new headings (src/content/blog). Check leading tweet IDs against source links when validating titles (scripts/archive).
+- [AI] Restored 120 original tag assignments across 72 posts, including the last entries in «музыка», «микроменеджмент» and «неверные прогнозы». Kept all existing tweet tags (src/content/blog).
+- [AI] Preserve YAML tag lists and validate the entire tweet transformation plan before writing. Reject empty ID selectors and keep dry runs read-only (scripts/transform-tweets.mjs, LEARNINGS.md).
+- [AI] Restored the original multi-tweet posts 5636433, 8833493 and 8833495, including two missing source links. Skip posts with multiple tweet IDs during normalization (src/content/blog, scripts/transform-tweets.mjs).
 
 ## 2026-05-21
 

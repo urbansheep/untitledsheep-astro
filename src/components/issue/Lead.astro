@@ -1,0 +1,17 @@
+---
+import Photo from "./Photo.astro";
+import Words from "./Words.astro";
+import type { Issue } from "./selection";
+interface Props {
+    issue: Issue;
+}
+const { issue } = Astro.props;
+---
+
+<section class="lead">
+    <slot />
+    <div id="pair" data-mode="1">
+        <Photo item={issue.cover} />
+        <Words item={issue.lead} />
+    </div>
+</section>

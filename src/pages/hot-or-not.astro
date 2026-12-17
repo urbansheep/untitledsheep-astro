@@ -1,6 +1,5 @@
 ---
 import LayoutBase from "@/layouts/LayoutBase.astro";
-import PostCard from "@/components/PostCard.astro";
 ---
 
 <LayoutBase title="Hot or Not Tool">
@@ -239,7 +238,7 @@ import PostCard from "@/components/PostCard.astro";
   let postQueue: any[] = [];
   let queueIndex = 0;
 
-  const debugBuffer = [];
+  const debugBuffer: string[] = [];
   function debug(message: string, data?: any) {
     const timestamp = new Date().toISOString().split('T')[1]?.slice(0, 8) ?? '';
     const entry = data ? `${timestamp} ${message} ${JSON.stringify(data)}` : `${timestamp} ${message}`;

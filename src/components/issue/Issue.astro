@@ -1,0 +1,142 @@
+---
+import { selectIssue } from "@/components/issue/selection";
+import Photo from "@/components/issue/Photo.astro";
+import Words from "@/components/issue/Words.astro";
+import List from "@/components/issue/List.astro";
+import Lead from "@/components/issue/Lead.astro";
+import Gallery from "@/components/issue/Gallery.astro";
+import Header from "@/components/Header.astro";
+import Layout from "@/layouts/LayoutBase.astro";
+import "@/styles/issue.css";
+const issue = await selectIssue();
+const art = issue.tag("иллюстрации");
+---
+
+<Layout homepage description="Блог об интернете, технологиях и дизайне">
+    <Fragment slot="issue">
+        <div class="masthead">
+            <Header />
+            <nav aria-label="Разделы выпуска">
+                <a href="#look">Картинки</a>
+                <a href="#reads">Тексты</a>
+                <a href="#quotes">Цитаты</a>
+                <a href="#tags">По темам</a>
+            </nav>
+        </div>
+        <a class="punch" href={issue.punch.href}>
+            {issue.punch.text}
+            <small>{issue.punch.date}</small>
+        </a>
+        <main id="main">
+            <h1 class="visually-hidden">Безымянная овца — первая полоса</h1>
+            <div class="front">
+                <section id="look">
+                    <h2>Посмотреть</h2>
+                    <div class="thumbs">
+                        {issue.looks.map((item) => (
+                            <Photo item={item} detail />
+                        ))}
+                    </div>
+                </section>
+                <Lead issue={issue}><slot /></Lead>
+                <section id="reads">
+                    <h2>Что почитать</h2>
+                    <List items={issue.reads} />
+                </section>
+            </div>
+            <section>
+                <h2>Что мы откладываем на потом</h2>
+                <div class="queue">
+                    <Photo item={issue.note} bare />
+                    <Words item={issue.queue} extract />
+                    <Words item={issue.games} />
+                </div>
+            </section>
+            <Gallery gallery={issue.galleries[0]} />
+            <section id="quotes">
+                <h2>
+                    Цитатник<a href={issue.tag("цитаты").href}>Все цитаты →</a>
+                </h2>
+                <div class="three">
+                    {issue.quotes.map((item) => (
+                        <Words item={item} />
+                    ))}
+                </div>
+            </section>
+            <section>
+                <h2>
+                    Иллюстрации<a href={art.href}>Все {art.count} →</a>
+                </h2>
+                <div class="four">
+                    {issue.drawings.map((item) => (
+                        <Photo item={item} />
+                    ))}
+                </div>
+            </section>
+            <section>
+                <h2>
+                    Вопросы из Формспринга
+                    <a href={issue.tag("formspring.me").href}>Ещё вопросы →</a>
+                </h2>
+                <div class="interview">
+                    <Words item={issue.self} extract />
+                    <List items={issue.questions} compact />
+                </div>
+            </section>
+            <Gallery gallery={issue.galleries[1]} reverse />
+            <section>
+                <h2>Как придумать целый мир</h2>
+                <div class="books">
+                    <Photo item={issue.books[0]} />
+                    <List items={issue.writing} />
+                    <div class="thumbs">
+                        {issue.books.slice(1).map((item) => (
+                            <Photo item={item} detail />
+                        ))}
+                    </div>
+                </div>
+            </section>
+            <div class="three end">
+                {issue.columns.map(({ name, image, items }) => (
+                    <section>
+                        <h2>{name}</h2>
+                        <Photo item={image} />
+                        <List items={items} compact />
+                    </section>
+                ))}
+            </div>
+        </main>
+        <footer id="footer">
+            <h2 id="tags">
+                По тегам<a href="/tags/">Все теги →</a>
+            </h2>
+            <div class="four">
+                {issue.tags.map((group) => (
+                    <div>
+                        <h3>{group.title}</h3>
+                        {group.links.map((t) => (
+                            <a class="tag-link" href={t.href}>
+                                <span>{t.name}</span><small> {t.count}</small>
+                            </a>
+                        ))}
+                    </div>
+                ))}
+            </div>
+            <div class="about">
+                <p>
+                    <b>*Безымянная овца</b>
+                    <br />
+                    Блог с цитатами и заметками о людях и интернетах,
+                    выразительных буквах и разноцветных вещах.
+                </p>
+                <nav>
+                    <a href="/about/">О блоге</a>
+                    <a href="/archive/">Архив</a>
+                    <a href="/rss.xml">RSS</a>
+                    <a href="/ask/">Задать вопрос</a>
+                    <a href="#">Наверх ↑</a>
+                </nav>
+            </div>
+        </footer>
+    </Fragment>
+</Layout>

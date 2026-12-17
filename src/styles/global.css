@@ -1,3 +1,5 @@
+@import "./design-tokens.css";
+
 *,
 *::before,
 *::after {
@@ -324,19 +326,31 @@ Make sure disabled buttons don't get the pointer cursor.
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: var(--spacing-sm);
     margin-bottom: var(--spacing-sm);
 }
 
 .favorites a {
     color: var(--color-grey-700);
     text-decoration: none;
+    text-wrap: balance;
 }
 
 .favorites a:hover {
     text-decoration: underline;
 }
 
+.favorites a span,
 .favorites time {
-    color: var(--color-grey-400);
+    color: var(--color-grey-500);
     font-size: var(--font-size-xs);
+    white-space: nowrap;
 }
+
+@media (max-width: 40rem) {
+    .favorites li {
+        display: grid;
+        gap: 0;
+    }
+}
+

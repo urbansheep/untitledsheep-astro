@@ -1,0 +1,16 @@
+---
+import type { Issue } from "./selection";
+interface Props {
+    item: Issue["lead"];
+    extract?: boolean;
+}
+const { item, extract } = Astro.props;
+---
+
+<a class:list={["words", { extract }]} href={item.href}>
+    <q>{item.text}</q>
+    <small>
+        {item.source} · {item.year}
+        {extract && " →"}
+    </small>
+</a>

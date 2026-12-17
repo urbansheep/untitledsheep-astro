@@ -64,12 +64,25 @@ const ogImageUrl = ogImage
 
     <body class="body">
         <SkipLinks />
-        <div class="wrapper">
-            <Header />
-            <main class="main">
-                <slot />
-            </main>
-            <Footer />
-        </div>
+        <slot name="issue">
+            <div class="wrapper">
+                <Header />
+                <main class="main">
+                    <slot />
+                </main>
+                <Footer />
+            </div>
+        </slot>
+        <script>
+            for (const image of document.querySelectorAll<HTMLImageElement>('article img[src^="http"]')) {
+                const unavailable = () => {
+                    const note = document.createElement("small");
+                    note.textContent = image.alt || image.title || "Изображение временно недоступно";
+                    image.replaceWith(note);
+                };
+                if (image.complete && !image.naturalWidth) unavailable();
+                else image.addEventListener("error", unavailable, { once: true });
+            }
+        </script>
     </body>
 </html>

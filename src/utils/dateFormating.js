@@ -12,6 +12,11 @@ const formatterTime = new Intl.DateTimeFormat('ru-RU', {
 });
 
 
-/* eslint-disable no-mixed-spaces-and-tabs */
-export const getFormattedDate = (date) => (date ? formatterDate.format(date) : '');
+export const getFormattedDate = (date) => {
+    if (!date) return '';
+    return formatterDate.formatToParts(date)
+        .filter(({ type }) => type !== 'literal')
+        .map(({ value }) => value)
+        .join(' ');
+};
 export const getFormattedTime = (date) => (date ? formatterTime.format(date) : '');

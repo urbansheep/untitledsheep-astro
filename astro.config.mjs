@@ -1,30 +1,27 @@
 import { defineConfig } from "astro/config";
 
-import Compress from "astro-compress";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
-import node from "@astrojs/node";
 
 export default defineConfig({
     site: "https://untitled.urbansheep.com",
+    compressHTML: true,
     integrations: [
         sitemap({
             entryLimit: 5000,
-        }),
-        Compress({
-            HTML: false,
-            Image: false,
-            SVG: false,
         }),
     ],
     redirects: {
         "/archive/1": "/archive/",
     },
     output: "static",
-    // adapter: node({
-    //     mode: "standalone",
-    // }),
-    adapter: vercel({}),
+    adapter: vercel({
+        excludeFiles: [
+            "./var/data/front-page-posts.json",
+            "./var/data/processed-posts.json",
+            "./var/data/delete-posts.json",
+        ],
+    }),
     vite: {
         optimizeDeps: {
             exclude: ["@resvg/resvg-js"],

@@ -1,0 +1,28 @@
+@import "./plex-sans.css";
+
+/* Semantic editorial roles. The existing color and spacing scales live in global.css. */
+:root {
+    --font-family-ui: "IBM Plex Sans", "Arial", sans-serif;
+    --font-family-data: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+    --surface-page: var(--color-white);
+    --surface-subtle: var(--color-grey-50);
+    --text-primary: var(--color-grey-700);
+    --text-secondary: var(--color-grey-600);
+    --text-strong: var(--color-grey-900);
+    --border-subtle: var(--color-grey-200);
+    --action: var(--color-blue-700);
+    --action-hover: var(--color-blue-900);
+    --action-tint: var(--color-blue-100);
+    --focus-ring: var(--color-blue-700);
+    --signal: #f43d16;
+    --signal-tint: #e1ddff;
+
+    --radius-control: 4px;
+    --radius-media: 8px;
+    --type-display: clamp(2.5rem, 6vw, 5rem);
+    --type-heading: clamp(1.75rem, 3vw, 2.75rem);
+    --type-title: clamp(1.25rem, 2vw, 1.75rem);
+    --type-reading: 1.125rem;
+    --type-label: 0.8125rem;
+}

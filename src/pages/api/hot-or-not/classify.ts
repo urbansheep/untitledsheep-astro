@@ -2,12 +2,19 @@ import type { APIRoute } from "astro";
 import fs from "fs/promises";
 import path from "path";
 
+export const prerender = false;
+
 const dataDir = path.resolve(process.cwd(), "var/data");
 const frontPagePostsPath = path.join(dataDir, "front-page-posts.json");
 const processedPostsPath = path.join(dataDir, "processed-posts.json");
 const deletePostsPath = path.join(dataDir, "delete-posts.json");
 
 export const POST: APIRoute = async ({ request }) => {
+  // Local curation writes to disk and has no production authentication or storage.
+  if (import.meta.env.PROD) {
+    return new Response("Curation is available only in local development", { status: 503 });
+  }
+
   try {
     const { slug, classification } = await request.json();
 
@@ -30,7 +37,7 @@ export const POST: APIRoute = async ({ request }) => {
     try {
       const data = await fs.readFile(filePath, "utf-8");
       fileContent = JSON.parse(data);
-    } catch (error) {
+    } catch {
       // If the file doesn't exist, start with an empty array
       fileContent = [];
     }

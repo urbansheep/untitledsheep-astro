@@ -1,0 +1,24 @@
+---
+import type { Issue } from "./selection";
+import Photo from "./Photo.astro";
+interface Props {
+    gallery: Issue["galleries"][number];
+    reverse?: boolean;
+}
+const {
+    gallery: { tag, items },
+    reverse,
+} = Astro.props;
+---
+
+<section class:list={["gallery", { reverse }]}>
+    <h2>
+        {tag.name[0].toUpperCase() + tag.name.slice(1)}
+        <a href={tag.href}>Все {tag.count} →</a>
+    </h2>
+    <div class="mosaic">
+        {items.map((item) => (
+            <Photo item={item} />
+        ))}
+    </div>
+</section>

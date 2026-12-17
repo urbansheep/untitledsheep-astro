@@ -1,6 +1,9 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 const blogCollection = defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
     schema: ({ image }) =>
         z.object({
             isDraft: z.boolean().default(false),
@@ -29,7 +32,6 @@ const blogCollection = defineCollection({
         }),
 });
 
-// Name of collection = name of the folder with md files. Example: src/content/blog
 export const collections = {
     blog: blogCollection,
 };

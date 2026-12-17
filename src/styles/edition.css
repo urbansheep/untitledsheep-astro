@@ -1,0 +1,596 @@
+@font-face {
+    font-family: Lora;
+    src: url("/fonts/Lora/Lora-Regular.woff2");
+}
+
+@font-face {
+    font-weight: 700;
+    font-family: Lora;
+    src: url("/fonts/Lora/Lora-Bold.woff2");
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    --accent: #f43d16;
+    --paper: #faf9f4;
+    --ink: #151514;
+    --fill: #e1ddff;
+    --line: color-mix(in srgb, currentcolor 25%, transparent);
+
+    background: var(--paper);
+    color: var(--ink);
+    font:
+        16px Arial,
+        sans-serif;
+    scroll-padding: 14px;
+}
+
+body {
+    margin: auto;
+    padding-bottom: 100px;
+    width: min(94%, 1450px);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--accent);
+}
+
+:focus-visible {
+    outline: 3px solid #488bff;
+    outline-offset: 2px;
+}
+
+header,
+nav,
+h1 .brand,
+footer,
+.punch,
+h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header {
+    gap: 16px;
+    padding: 24px 0;
+}
+
+h1,
+h2 {
+    margin: 0;
+    letter-spacing: -0.06em;
+    line-height: 1;
+}
+
+h1 {
+    font-size: clamp(38px, 5.3vw, 86px);
+}
+
+svg {
+    margin-right: 0.13em;
+    width: 0.88em;
+    color: var(--accent);
+}
+
+nav,
+footer {
+    gap: 2vw;
+    font-weight: bold;
+    font-size: 17px;
+}
+
+.punch {
+    gap: 14px;
+    padding: 10px 18px;
+    background: #ffde39;
+    color: #121212;
+    font:
+        bold clamp(19px, 2vw, 34px) / 1.15 Lora,
+        serif;
+    letter-spacing: -0.035em;
+}
+
+.punch b {
+    font: 30px Arial, sans-serif;
+}
+
+main {
+    display: grid;
+    grid-template-columns: 1.85fr 1fr;
+    grid-template-areas: "look read" "inside inside" "words words";
+    align-items: start;
+    gap: 32px 2.5vw;
+    margin: 26px 0 42px;
+}
+
+section {
+    min-width: 0;
+    border-top: 3px solid;
+}
+
+h2 {
+    padding: 13px 0 16px;
+    font-size: clamp(26px, 2.45vw, 40px);
+}
+
+small,
+time,
+h2 span {
+    text-transform: uppercase;
+    font: 600 12px/1.25 monospace;
+    letter-spacing: 0.04em;
+}
+
+h2 span,
+#read small {
+    color: var(--accent);
+}
+
+#look {
+    grid-area: look;
+}
+
+#read {
+    grid-area: read;
+}
+
+#words {
+    grid-area: words;
+}
+
+#inside {
+    grid-area: inside;
+}
+
+.wall {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: clamp(128px, 12vw, 184px);
+    gap: 8px;
+}
+
+.wall .tile {
+    position: relative;
+    overflow: hidden;
+    background: #eee;
+}
+
+.wall .tile:nth-child(1),
+.wall .tile:nth-child(7) {
+    grid-row: span 2;
+}
+
+.wall .tile:nth-child(1),
+.wall .tile:nth-child(4),
+.wall .tile:nth-child(6) {
+    grid-column: span 2;
+}
+
+.wall .tile:nth-child(5) {
+    grid-row: span 2;
+}
+
+.wall img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.wall .tile:hover img {
+    transform: scale(1.05);
+}
+
+.wall .category {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    padding: 4px 7px;
+    background: white;
+    color: black;
+    font-size: 10px;
+}
+
+#read a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    padding: 1.15vw 0;
+    border-top: 1px solid var(--line);
+    font:
+        bold clamp(19px, 1.7vw, 27px) / 1.11 Arial,
+        sans-serif;
+    letter-spacing: -0.035em;
+    text-wrap: pretty;
+}
+
+#read :is(time, small) {
+    padding-top: 4px;
+}
+
+time {
+    opacity: 0.65;
+}
+
+:is(#inside, #words) div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+:is(#inside, #words) a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 1.7vw;
+    background: var(--fill);
+    font:
+        clamp(20px, 1.75vw, 30px) / 1.26 Lora,
+        serif;
+    letter-spacing: -0.025em;
+}
+
+#words a {
+    background: var(--ink);
+    color: var(--paper);
+    font:
+        bold clamp(24px, 2.2vw, 38px) / 1.09 Arial,
+        sans-serif;
+    letter-spacing: -0.04em;
+}
+
+#words a:hover {
+    color: var(--accent);
+}
+
+q {
+    quotes: "«" "»";
+}
+
+q:lang(en) {
+    quotes: "“" "”";
+}
+
+footer {
+    padding-top: 20px;
+    border-top: 3px solid;
+}
+
+[data-v="B"] {
+    --paper: #fffaf0;
+    --accent: #ae2415;
+    --fill: transparent;
+
+    font-family: Lora, serif;
+}
+
+[data-v="B"] header {
+    flex-direction: column;
+}
+
+[data-v="B"] h1 {
+    font-size: min(7.5vw, 110px);
+}
+
+[data-v="B"] .punch {
+    background: none;
+    border-block: 4px double;
+    font-style: italic;
+}
+
+[data-v="B"] main {
+    grid-template-columns: 1fr 1.6fr 1fr;
+    grid-template-areas: "read look inside" "words words words";
+    gap: 24px;
+}
+
+[data-v="B"] .wall,
+[data-v="D"] .wall {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 155px;
+}
+
+:is([data-v="B"], [data-v="C"], [data-v="D"]) .wall .tile {
+    grid-row: auto;
+    grid-column: auto;
+}
+
+:is([data-v="B"], [data-v="D"]) .wall .tile:nth-child(3n + 1) {
+    grid-row: span 2;
+}
+
+[data-v="B"] #read a {
+    font-weight: 400;
+    font-family: Lora, serif;
+}
+
+[data-v="B"] #inside div,
+[data-v="D"] :is(#words, #inside) div {
+    grid-template-columns: 1fr;
+}
+
+[data-v="B"] #inside a {
+    padding: 16px 0;
+    border-top: 1px solid;
+}
+
+[data-v="B"] h2 {
+    font-variant: small-caps;
+}
+
+[data-v="C"] {
+    --paper: #17171a;
+    --ink: #fff;
+    --accent: #c4ff45;
+    --fill: #303034;
+}
+
+[data-v="C"] .punch {
+    background: var(--accent);
+    color: #111;
+    font-size: 18px;
+    font-family: monospace;
+}
+
+[data-v="C"] main {
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-areas: "look look" "words read" "inside read";
+}
+
+[data-v="C"] .wall {
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-rows: min(16vw, 250px);
+    gap: 4px;
+}
+
+[data-v="C"] .wall .tile:nth-child(3n + 1),
+[data-v="C"] .wall .tile:nth-child(6) {
+    grid-column: span 2;
+}
+
+[data-v="C"] :is(#words, #inside) div {
+    display: block;
+}
+
+[data-v="C"] :is(#words, #inside) a {
+    padding: 16px;
+    border-bottom: 1px solid var(--paper);
+}
+
+[data-v="D"] {
+    --paper: #f6edf2;
+    --accent: #af174b;
+    --fill: #ffd5dd;
+}
+
+[data-v="D"] main {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    grid-template-areas: "inside words look" "read read look";
+}
+
+[data-v="D"] .punch {
+    background: #8d1644;
+    color: white;
+}
+
+[data-v="D"] #inside a {
+    border-radius: 0 36px 36px;
+    font-family: Lora, serif;
+}
+
+[data-v="D"] #words a {
+    border-radius: 36px 0 36px 36px;
+}
+
+[data-v="D"] #words {
+    padding-top: 42px;
+    border: 0;
+}
+
+[data-v="D"] .wall {
+    grid-auto-rows: 210px;
+}
+
+[data-v="E"] {
+    --paper: #f2f4ef;
+    --accent: #143ef4;
+    --fill: #dce5ff;
+}
+
+[data-v="E"] body {
+    display: grid;
+    grid-template-columns: 21% 1fr;
+    gap: 24px;
+}
+
+[data-v="E"] header {
+    position: sticky;
+    top: 0;
+    grid-row: span 3;
+    flex-direction: column;
+    align-items: start;
+    align-self: start;
+    color: var(--accent);
+}
+
+[data-v="E"] h1 {
+    font-size: min(3.1vw, 50px);
+}
+
+[data-v="E"] h1 .brand,
+[data-v="E"] nav {
+    display: grid;
+    gap: 16px;
+}
+
+[data-v="E"] svg {
+    width: 2em;
+}
+
+[data-v="E"] .punch {
+    margin-top: 24px;
+    padding: 0;
+    background: none;
+    color: var(--accent);
+}
+
+[data-v="E"] main {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "read read" "look look" "inside words";
+    margin: 0;
+}
+
+[data-v="E"] #read a {
+    padding: 12px 0;
+    font-weight: 400;
+    font-size: min(2.25vw, 34px);
+}
+
+[data-v="E"] #read a:hover {
+    background: var(--accent);
+    color: white;
+}
+
+[data-v="E"] #read a:hover small {
+    color: white;
+}
+
+[data-v="E"] :is(#inside, #words) div {
+    grid-template-columns: auto;
+}
+
+@media (width <= 900px) {
+    html[data-v] body {
+        display: block;
+        width: 92%;
+    }
+
+    html[data-v] header {
+        position: static;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px 0;
+    }
+
+    html[data-v] h1 {
+        font-size: 8.9vw;
+    }
+
+    html[data-v] h1 .brand,
+    html[data-v] nav {
+        display: flex;
+        gap: 0;
+    }
+
+    html[data-v] nav {
+        width: 100%;
+        font-size: 15px;
+    }
+
+    html[data-v] svg {
+        width: 0.86em;
+    }
+
+    html[data-v] .punch {
+        gap: 6px;
+        margin: 0;
+        padding: 12px;
+        font-size: 18px;
+    }
+
+    html[data-v] main {
+        grid-template-columns: 100%;
+        grid-template-areas: "look" "read" "inside" "words";
+        gap: 20px;
+        margin: 20px 0;
+    }
+
+    html[data-v="B"] main {
+        grid-template-areas: "read" "inside" "look" "words";
+    }
+
+    html[data-v="D"] main {
+        grid-template-areas: "words" "inside" "look" "read";
+    }
+
+    html[data-v="E"] main {
+        grid-template-areas: "read" "look" "words" "inside";
+    }
+
+    html[data-v="C"] main {
+        grid-template-areas: "look" "words" "read" "inside";
+    }
+
+    html[data-v] .wall {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 34vw;
+    }
+
+    html[data-v] .wall .tile {
+        grid-row: auto;
+        grid-column: auto;
+    }
+
+    html[data-v] .wall .tile:nth-child(4n + 1) {
+        grid-row: span 2;
+    }
+
+    html[data-v="C"] .wall .tile:nth-child(4n + 1) {
+        grid-row: auto;
+    }
+
+    html[data-v] #read a {
+        padding: 14px 0;
+        font-size: 20px;
+    }
+
+    html[data-v] :is(#inside, #words) div {
+        grid-template-columns: 1fr;
+    }
+
+    html[data-v] :is(#inside, #words) a {
+        padding: 20px;
+    }
+
+    html[data-v] #words {
+        padding: 0;
+    }
+}
+
+@media (width >= 901px) {
+    :is([data-v="A"], [data-v="E"]) .wall .tile:nth-child(8) {
+        grid-column: span 2;
+    }
+}
+
+.wall .tile:nth-child(3) img {
+    object-position: 50% 78%;
+}
+
+.wall .tile:nth-child(5) img {
+    object-fit: contain;
+    background: #2a150c;
+}
+
+.wall .tile:nth-child(8) img {
+    object-fit: contain;
+    background: #080a0e;
+}
+
+.wall .tile:nth-child(5) .category,
+.wall .tile:nth-child(8) .category {
+    top: 4px;
+    bottom: auto;
+    left: 4px;
+    font-size: 9px;
+}

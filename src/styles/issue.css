@@ -1,0 +1,647 @@
+html {
+    scroll-padding: 20px;
+}
+
+body.body {
+    --gap: clamp(var(--spacing-lg), 2vw, var(--spacing-2xl));
+    --rule: 1px solid var(--border-subtle);
+
+    margin: 0 auto;
+    width: min(94%, 1320px);
+    min-width: 0;
+}
+
+a {
+    color: var(--action);
+    text-decoration: none;
+}
+
+.masthead,
+:where(.masthead, .about) > nav,
+h2,
+.about,
+.punch,
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+}
+
+.masthead {
+    align-items: baseline;
+    padding-bottom: var(--spacing-lg);
+}
+
+:where(.masthead, .about) > nav {
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    font: var(--font-size-xs)/var(--line-height-base) var(--font-family-ui);
+}
+
+h2, h3 {
+    margin: 0;
+}
+
+h2 a, :where(footer) .four, .photo span {
+    font-family: var(--font-family-ui);
+}
+
+small {
+    display: block;
+    color: var(--text-secondary);
+    font: 400 var(--type-label)/1.4 var(--font-family-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+}
+
+.punch {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-top: var(--rule);
+    border-bottom: var(--rule);
+    border-left: 2px solid var(--color-grey-300);
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+    font:
+        var(--type-title)/1.3 var(--font-family-text);
+}
+
+main {
+    display: grid;
+    gap: clamp(46px, 5vw, 82px);
+    margin: 28px 0 78px;
+}
+
+section,
+main > div,
+.photo,
+.words,
+.stories {
+    min-width: 0;
+}
+
+h2,
+.controls {
+    padding: 13px 0 19px;
+    min-height: 62px;
+    border-top: var(--rule);
+    line-height: 1.1;
+    font-weight: 500;
+    font-size: var(--type-title);
+    letter-spacing: -0.035em;
+}
+
+h2 a {
+    font-weight: 400;
+    font-size: 15px;
+    white-space: nowrap;
+    letter-spacing: 0;
+}
+
+.front,
+.queue,
+.three,
+.four,
+.interview,
+.books,
+.mosaic,
+#pair {
+    display: grid;
+    gap: var(--gap);
+}
+
+.front {
+    grid-template-columns: 1fr 2fr 1fr;
+}
+
+.front h2 {
+    font-size: 22px;
+}
+
+.photo {
+    display: block;
+}
+
+.front section,
+.books > .photo,
+.mosaic .photo,
+.lead .photo {
+    display: flex;
+    flex-direction: column;
+}
+
+.controls {
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 0 16px;
+}
+
+button {
+    padding: 7px 12px;
+    border: 1px solid var(--color-grey-300);
+    border-radius: var(--radius-control);
+    background: var(--surface-page);
+    color: var(--action);
+    font:
+        var(--font-size-xs) var(--font-family-ui);
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+button:hover {
+    background: var(--action-tint);
+}
+
+button[aria-pressed="true"] {
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--surface-page);
+}
+
+.thumbs,
+.stories {
+    display: grid;
+    grid-auto-rows: 1fr;
+    flex: 1;
+}
+
+:where(footer) .four a {
+    display: block;
+    padding: 5px 0;
+    font-size: 16px;
+}
+
+.stories a,
+.thumbs a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 15px 0;
+    border-bottom: var(--rule);
+    line-height: 1.32;
+    font-weight: 500;
+    font-size: clamp(16px, 1.3vw, 20px);
+    letter-spacing: -0.02em;
+}
+
+.thumbs a {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    align-items: center;
+    gap: 14px;
+}
+
+.photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+}
+
+.photo span {
+    display: block;
+    padding-top: 9px;
+}
+
+footer small {
+    display: inline;
+    color: var(--color-grey-400);
+}
+
+.photo small {
+    margin: 4px 0;
+}
+
+.thumbs img {
+    aspect-ratio: 1;
+    height: auto;
+}
+
+.thumbs span {
+    padding: 0;
+}
+
+.words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    color: var(--text-primary);
+    font:
+        clamp(20px, 1.8vw, 29px)/1.35 var(--font-family-text);
+    letter-spacing: -0.02em;
+}
+
+.words small {
+    font-size: 15px;
+}
+
+q {
+    quotes: "«" "»";
+}
+
+.extract {
+    font-size: clamp(23px, 2.15vw, 32px);
+}
+
+.extract small {
+    color: var(--action);
+    font-weight: 500;
+    font-size: 17px;
+}
+
+#pair {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    gap: 18px;
+    min-height: clamp(470px, 38vw, 570px);
+}
+
+.queue img {
+    object-fit: contain;
+    max-height: 385px;
+}
+
+:where(.reverse) .photo img {
+    object-position: 50% 75%;
+}
+
+:where(.books) .thumbs img {
+    max-height: 115px;
+}
+
+.mosaic img,
+:where(.books) > .photo img,
+.lead img {
+    flex: 1;
+    height: 0;
+}
+
+#pair[data-mode="2"],
+#pair[data-mode="3"] {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: 1fr;
+}
+
+#pair[data-mode="3"] {
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.tag-link:is(:hover, :focus-visible) span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#pair .photo span {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 3px;
+    font-size: 14px;
+}
+
+.queue {
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+}
+
+.queue .words:where(:last-child) {
+    padding-left: var(--gap);
+    border-left: var(--rule);
+}
+
+.mosaic {
+    grid-template-rows: repeat(2, min(21vw, 290px));
+    grid-template-columns: 1.6fr 1fr 1.25fr;
+    gap: 18px;
+}
+
+.end .photo {
+    margin-bottom: 12px;
+}
+
+.lead .photo,
+.mosaic .photo,
+.books > .photo {
+    min-height: 0;
+}
+
+.end img {
+    height: auto;
+    aspect-ratio: 1.75;
+    object-fit: contain;
+    background: var(--surface-subtle);
+}
+
+.four img {
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: contain;
+    background: var(--surface-subtle);
+}
+
+.mosaic .photo:first-child,
+.mosaic .photo:last-child {
+    grid-row: span 2;
+}
+
+.mosaic .photo:last-child {
+    grid-row: 1/3;
+    grid-column: 3;
+}
+
+.reverse .mosaic {
+    grid-template-columns: 1fr 1.45fr 1fr;
+    grid-auto-flow: dense;
+}
+
+.reverse .photo:first-child {
+    grid-column: 2;
+}
+
+.three {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.four {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.interview .words {
+    padding: 32px 5% 32px 0;
+}
+
+.three .words {
+    justify-content: space-between;
+    padding: 24px 0;
+}
+
+:where(#quotes) .words + .words {
+    padding-left: var(--gap);
+    border-left: var(--rule);
+}
+
+.interview {
+    grid-template-columns: 1.6fr 1fr;
+}
+
+.books {
+    grid-template-columns: 1.25fr 1fr 1fr;
+}
+
+.books .thumbs {
+    min-height: 420px;
+}
+
+.end h2 {
+    align-items: start;
+    min-height: 95px;
+}
+
+.end .stories {
+    grid-auto-rows: auto;
+}
+
+.end .stories a {
+    font-size: 18px;
+}
+
+footer {
+    padding-bottom: 60px;
+}
+
+footer .four {
+    padding: 18px 0 44px;
+}
+
+h3 {
+    margin-bottom: 12px;
+}
+
+.about {
+    padding: 24px 0;
+    border-top: var(--rule);
+}
+
+.about p {
+    max-width: 470px;
+}
+
+a:any-link:hover {
+    color: var(--action-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tag-link:any-link:hover {
+    text-decoration: none;
+}
+
+.lead:has(> #pair:only-child) {
+    padding-top: var(--spacing-lg);
+    border-top: var(--rule);
+}
+
+#pair .words {
+    text-align: center;
+    font-size: clamp(22px, 1.9vw, 30px);
+}
+
+#pair[data-mode="3"] .words {
+    grid-row: 1;
+    font-size: clamp(25px, 2.25vw, 36px);
+}
+
+@media (width>1050px) {
+    #pair {
+        contain: size;
+    }
+}
+
+@media (width<=1050px) {
+    .front {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .front .lead {
+        grid-row: 1;
+        grid-column: 1/-1;
+    }
+
+    #pair {
+        flex: auto;
+        height: 490px;
+    }
+
+    .thumbs img {
+        max-height: 125px;
+    }
+
+    .queue {
+        grid-template-columns: 1fr 1.5fr;
+    }
+
+    .queue .words:where(:last-child) {
+        grid-column: span 2;
+        padding: 10px 0;
+        border: none;
+    }
+
+    .mosaic {
+        grid-template-rows: repeat(2, 235px);
+    }
+
+    .books {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .books .thumbs {
+        grid-template-columns: repeat(3, 1fr);
+        grid-column: span 2;
+        gap: 12px;
+        min-height: 0;
+    }
+
+    .books > .photo {
+        min-height: 390px;
+    }
+
+    .about,
+    .masthead {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (width<=720px) {
+    .front,
+    .queue,
+    .three,
+    .interview,
+    .books {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .front .lead {
+        order: -1;
+    }
+
+    .front {
+        gap: 32px;
+    }
+
+    .punch {
+        display: block;
+    }
+
+    .punch small {
+        margin-top: 8px;
+    }
+
+    :where(.masthead, .about) > nav {
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .four,
+    .mosaic,
+    .reverse .mosaic {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: dense;
+    }
+
+    .reverse .mosaic,
+    .gallery .mosaic {
+        grid-template-rows: auto;
+    }
+
+    .gallery .mosaic .photo {
+        grid-area: auto;
+    }
+
+    .mosaic img {
+        flex: none;
+        aspect-ratio: 1;
+        height: auto;
+    }
+
+    .photo b {
+        font-size: 15px;
+    }
+
+    .words small {
+        font-size: 14px;
+    }
+
+    #pair {
+        gap: 12px;
+        height: 450px;
+        min-height: 0;
+    }
+
+    .queue .words {
+        padding: 10px 0;
+    }
+
+    #pair .words {
+        overflow-wrap: anywhere;
+        font-size: clamp(16px, 4.8vw, 25px);
+    }
+
+    #pair[data-mode="3"] .words {
+        font-size: 23px;
+    }
+
+    #pair .photo span {
+        display: block;
+    }
+
+    .controls button {
+        padding: 7px;
+        font-size: 13px;
+    }
+
+    .thumbs a {
+        grid-template-columns: 30% 1fr;
+    }
+
+    .queue img {
+        max-height: 270px;
+    }
+
+    #quotes .words + .words {
+        padding-left: 0;
+        border: none;
+        border-top: var(--rule);
+    }
+
+    .books .thumbs {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .end h2 {
+        min-height: 0;
+    }
+
+    .end {
+        gap: 38px;
+    }
+
+    .about p {
+        max-width: none;
+    }
+
+    :where(footer) .four a {
+        font-size: 14px;
+    }
+}

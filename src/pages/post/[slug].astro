@@ -1,5 +1,8 @@
 ---
+import { render } from "astro:content";
 export const prerender = true;
+import PostHeading from "@/components/PostHeading.astro";
+import { getPostUrl, getPostTitles } from "@/utils/postTitles";
 import { Image } from "astro:assets";
 
 import Layout from "@/layouts/LayoutBase.astro";
@@ -13,31 +16,29 @@ import type { CollectionEntry } from "astro:content";
 
 interface Props {
     post: CollectionEntry<"blog">;
-    form: string;
-    next?: any;
-    prev?: any;
+    next?: CollectionEntry<"blog">;
+    prev?: CollectionEntry<"blog">;
 }
 
-const { post, next, prev, form = post.data.form } = Astro.props;
+const { post, next, prev } = Astro.props;
+const { form } = post.data;
 
 export async function getStaticPaths() {
     const posts = await getSortedPosts();
 
-    // console.log(posts[posts.indexOf(post) + 1]);
-
-    return posts.flatMap((post) => ({
-        params: { slug: post.slug },
+    return posts.map((post, index) => ({
+        params: { slug: post.id },
         props: {
             post,
-            next: posts[posts.indexOf(post) + 1],
-            prev: posts[posts.indexOf(post) - 1],
+            next: posts[index + 1],
+            prev: posts[index - 1],
         },
     }));
 }
 
-const { Content } = await post.render();
+const { Content } = await render(post);
 
-const title = post.data.title || `Пост ${post.data.id}`;
+const title = getPostTitles(post).label;
 const description = "";
 
 // Filter out the "post" tag
@@ -63,26 +64,7 @@ const ogImage = {
         itemscope
         itemtype="http://schema.org/BlogPosting"
     >
-        {
-            post.data.form === "link" && post.data.linkurl ? (
-                <h1 class="header">
-                    →{" "}
-                    <a
-                        href={post.data.linkurl}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                    >
-                        {post.data.title}
-                    </a>
-                </h1>
-            ) : (
-                <h1 class="header">
-                    {post.data.title
-                        ? `${post.data.title}`
-                        : `Пост ${post.data.id}`}
-                </h1>
-            )
-        }
+        <PostHeading post={post} standalone />
 
         {
             form === "photo" && post.data.photo && (
@@ -111,7 +93,7 @@ const ogImage = {
             )
         }
         <nav>
-            <a class="date" href={`/post/${post.slug}`} itemprop="datePublished"
+            <a class="date" href={getPostUrl(post)} itemprop="datePublished"
                 >{getFormattedDate(post.data.date)}</a
             > ★
             <a class="date" href={post.data.tumblr}
@@ -130,18 +112,7 @@ const ogImage = {
         </nav>
     </div>
 
-    {
-        next && prev && (
-            <Pagination
-                next={`/post/${next?.data.id}`}
-                prev={`/post/${prev?.data.id}`}
-            />
-        )
-    }
-
-    {next && !prev && <Pagination next={`/post/${next.data.id}`} />}
-
-    {!next && prev && <Pagination prev={`/post/${prev.data.id}`} />}
+    <Pagination next={next && getPostUrl(next)} prev={prev && getPostUrl(prev)} />
 </Layout>
 
 <style>
@@ -168,8 +139,8 @@ const ogImage = {
     .tags {
         display: flex;
         flex-wrap: wrap;
-        list-style: none;
         justify-content: center;
+        list-style: none;
         gap: var(--spacing-xs);
     }
 

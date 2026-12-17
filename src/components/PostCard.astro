@@ -1,8 +1,11 @@
 ---
+import { render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import "@/styles/prose.css";
 import { slugify } from "@/utils/slugify";
 import { getFormattedDate } from "@/utils/dateFormating";
+import PostHeading from "@/components/PostHeading.astro";
+import { getPostUrl } from "@/utils/postTitles";
 import { Image } from "astro:assets";
 
 export interface Props {
@@ -14,27 +17,12 @@ const { post } = Astro.props;
 const tagList = post.data.tags;
 const form = post.data.form;
 
-const { Content } = await post.render();
+const { Content } = await render(post);
 ---
 
-<article class="post">
+<article class="post" data-post-slug={post.id}>
     <div class:list={["prose", form]}>
-        {
-            post.data.form === "link" && post.data.title ? (
-                <h2 class="header">
-                    →{" "}
-                    <a href={post.data.linkurl} target="_blank">
-                        {post.data.title}
-                    </a>
-                </h2>
-            ) : (
-                <h2 class="header">
-                    {post.data.title
-                        ? `${post.data.title}`
-                        : `Пост ${post.data.id}`}
-                </h2>
-            )
-        }
+        <PostHeading post={post} />
 
         {
             post.data.form === "photo" && post.data.photo && (
@@ -71,7 +59,7 @@ const { Content } = await post.render();
         <nav>
             <a
                 class="date"
-                href={`/post/${post.slug}/`}
+                href={getPostUrl(post)}
                 itemprop="datePublished">{getFormattedDate(post.data.date)}</a
             >
 
@@ -79,9 +67,7 @@ const { Content } = await post.render();
                 post.data.photo_source_url && (
                     <>
                         ★ Из{" "}
-                        <a href={post.data.photo_source_url}>
-                            {post.data.photo_source_title}
-                        </a>
+                        <a href={post.data.photo_source_url}>{post.data.photo_source_title}</a>
                     </>
                 )
             }
@@ -90,16 +76,16 @@ const { Content } = await post.render();
 </article>
 
 <style>
-    .header a {
+    .post :global(.header a) {
         color: var(--color-grey-700);
         text-decoration: none;
     }
 
-    .header a:hover {
+    .post :global(.header a:hover) {
         text-decoration: underline;
     }
 
-    .header a:visited {
+    .post :global(.header a:visited) {
         color: var(--color-grey-700);
     }
 </style>

@@ -1,6 +1,8 @@
 ---
+import { render } from "astro:content";
 export const prerender = true;
 
+import { getPostTitles } from "@/utils/postTitles";
 import Layout from "@/layouts/LayoutBase.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import "@/styles/prose.css";
@@ -20,10 +22,10 @@ const postById = new Map(posts.map((post) => [post.data.id, post]));
 const samples = await Promise.all(
     sampleIds
         .map((id) => postById.get(id))
-        .filter(Boolean)
+        .filter((post): post is NonNullable<typeof post> => post !== undefined)
         .map(async (post) => ({
             post,
-            Content: (await post.render()).Content,
+            Content: (await render(post)).Content,
         }))
 );
 
@@ -33,8 +35,6 @@ const variants = [
     { id: "tweet-compact", label: "Compact" },
 ];
 
-const getTitle = (post) =>
-    post.data.title ? post.data.title : `Пост ${post.data.id}`;
 ---
 
 <Layout title="Tweet Format Playground" description="Tweet format preview">
@@ -50,7 +50,7 @@ const getTitle = (post) =>
         {samples.map(({ post, Content }) => (
             <section class="sample">
                 <h2 class="sample-title">
-                    {getTitle(post)} <span>#{post.data.id}</span>
+                    {getPostTitles(post).compact}
                 </h2>
                 <div class="variant-grid">
                     {variants.map((variant) => (
@@ -69,8 +69,8 @@ const getTitle = (post) =>
                                         {post.data.title}
                                     </a>
                                 </p>
-                            ) : (
-                                <p class="tweet-link">{getTitle(post)}</p>
+                            ) : getPostTitles(post).heading && (
+                                <p class="tweet-link">{getPostTitles(post).heading}</p>
                             )}
                             {Content && <Content />}
                         </article>
